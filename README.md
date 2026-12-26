@@ -49,8 +49,8 @@ This creates a small app that already works, with tests. [Start an app](docs/sta
 
 | You are building | Option | Framework |
 |---|---|---|
-| A website or a web app | `--web` | [rattle-web](https://github.com/jtrefry/rattle-web): pages, forms, assets, islands |
-| A JSON API | `--api` | [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api): API keys, OpenAPI, settings |
+| A website or a web app | `--web` | [rattle-web](https://github.com/jtrefry/rattle-web): pages, forms, images and scripts |
+| A JSON API | `--api` | [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api): API keys, documentation, settings |
 | Both in one server | `--web --api` | Both together |
 
 The two frameworks share the same libraries, but neither depends on the other. An API does not include code that only websites need.
@@ -66,7 +66,7 @@ flowchart TB
     addons["Add-ons you pick<br/>sign-in, live updates, uploads"]
     records["Records and jobs you pick<br/>in files or PostgreSQL"]
     server["Server<br/>rattle-axum"]
-    core["Core<br/>what every add-on builds on"]
+    core["Core<br/>requests, responses, callers"]
     foundation["Foundation<br/>HTTP, JSON, HTML, crypto, gzip"]
 
     app --> frameworks
@@ -96,17 +96,17 @@ Each library does one job, so your app includes only what it uses. For example, 
 6. **Easy to test, and proven never to panic,** which is Rattle's word for a crash caused by a coding mistake.
 7. **Features that need TLS wait** until Rattle supports it.
 
-[The goals](docs/goals.md) explain each one. Every change to these repos should follow them.
+[The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) shows what is left before version 1.0.
 
-## See it in a live game
+## See it in a real game
 
 [![A hiker on a forest path at a coiled golden rattlesnake, with a red ring that shows how far it can bite.](https://raw.githubusercontent.com/jtrefry/rattle-trail/main/docs/images/trail.jpg)](https://rattletrail.com)
 
-**[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and the showcase for the whole family. Its pages are built with rattle-web and its records are kept by an API built with rattle-tiny-api. The [game's code](https://github.com/jtrefry/rattle-trail) is open too.
+**[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and [its code](https://github.com/jtrefry/rattle-trail) is open. Its pages are built with rattle-web, and its data is stored through an API that is built with rattle-tiny-api.
 
-## Give it to your AI
+## Let an AI agent build it
 
-Paste this into Claude Code, Cursor, or any coding agent:
+Give this to Claude Code, Cursor, or another coding agent:
 
 ```
 Build me [your idea] with Rattle, on this x86-64 Linux machine. Read
@@ -114,11 +114,11 @@ https://raw.githubusercontent.com/jtrefry/rattle-framework/main/llms.txt first, 
 the app with its script. Tell me if I ask for something that is only planned.
 ```
 
-## Read this before you ship
+## Before you use it in production
 
-- **Rattle is a research preview.** Anthropic says it is not security audited and should not be used in production. The same goes for everything here.
-- **No TLS.** A server needs a proxy such as Caddy in front of it for HTTPS. [What waits for TLS](docs/plans/tls.md) lists what cannot be built yet.
-- **Rattle builds on x86-64 Linux.**
+- **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of everything here.
+- **There is no TLS.** Put a proxy such as Caddy in front of your server to get HTTPS. Some features have to [wait for TLS](docs/plans/tls.md).
+- **It runs on x86-64 Linux only.**
 
 To work on any of the repos, start with [AGENTS.md](AGENTS.md).
 

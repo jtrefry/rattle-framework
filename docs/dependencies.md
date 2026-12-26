@@ -109,11 +109,11 @@ Add-ons depend on `axum-core` and not on the server or a framework. That is why 
 
 ```mermaid
 flowchart TB
-    jobs["rattle-jobs<br/>work to do later"]
+    jobs["rattle-jobs<br/>background jobs"]
     files["rattle-store-files"]
     storepg["rattle-store-postgres"]
-    store["rattle-store<br/>what storage must do"]
-    postgres["rattle-postgres<br/>any SQL"]
+    store["rattle-store<br/>saves records"]
+    postgres["rattle-postgres<br/>runs SQL"]
     json["rattle-json"]
     base["rattle-base"]
     crypto["rattle-crypto"]
@@ -157,8 +157,8 @@ These two do not need a web server, so you can also use them in other programs, 
 | Library | What it does | Depends on |
 |---|---|---|
 | **Frameworks** | | |
-| [rattle-web](https://github.com/jtrefry/rattle-web) | Pages, assets, security headers, the browser runtime | `rattle-axum`, `rattle-html`, `rattle-gzip`, `rattle-crypto` |
-| [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) | API keys, OpenAPI, health checks, settings | `rattle-axum`, `rattle-crypto` |
+| [rattle-web](https://github.com/jtrefry/rattle-web) | Pages, security headers, images and scripts | `rattle-axum`, `rattle-html`, `rattle-gzip`, `rattle-crypto` |
+| [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) | API keys, documentation, health checks, settings | `rattle-axum`, `rattle-crypto` |
 | **Server** | | |
 | [rattle-axum](https://github.com/jtrefry/rattle-axum) | The route table and the server | `axum-core` |
 | **Add-ons** | | |
