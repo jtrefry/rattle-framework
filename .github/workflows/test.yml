@@ -18,6 +18,9 @@ jobs:
       - name: Check the graph
         run: python3 scripts/check_test.py && python3 scripts/check.py
 
+      - name: Test the check of pinned libraries
+        run: python3 scripts/pins_test.py
+
       - name: Check that we put no copyright notice of our own on anything
         run: |
           if git grep -nIiE 'copyright.*james [t]refry'; then exit 1; fi
