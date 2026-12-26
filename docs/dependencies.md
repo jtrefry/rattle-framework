@@ -17,10 +17,10 @@ Your app uses a framework and any extra libraries you choose. The libraries that
 ```mermaid
 flowchart TB
     app["Your app"]
-    frameworks["Frameworks<br/>rattle-web, rattle-tiny-api"]
+    frameworks["Frameworks<br/>web, api"]
     addons["Add-ons you pick<br/>sign-in, live updates, uploads"]
     records["Records and jobs you pick<br/>in files or PostgreSQL"]
-    server["Server<br/>rattle-axum"]
+    server["Server<br/>axum"]
     core["Core<br/>what every add-on builds on"]
     foundation["Foundation<br/>HTTP, JSON, HTML, crypto, gzip"]
 
@@ -41,16 +41,18 @@ An arrow means "depends on". All arrows point down: a library never depends on a
 
 ## What do I add for my app?
 
+These are the short names that [`app.py add`](start.md#add-remove-and-update-libraries) takes. On GitHub, each one has `rattle-framework-` in front.
+
 | You are building | Libraries |
 |---|---|
-| An API that keeps records in files | `rattle-tiny-api`, `rattle-store`, `rattle-store-files` |
-| An API with PostgreSQL | `rattle-tiny-api`, `rattle-store`, `rattle-store-postgres` |
-| Pages | `rattle-web` |
-| Pages with passkey sign-in | `rattle-web`, `rattle-session`, `rattle-passkey`, and a store |
-| Pages and an API in one server | `rattle-web`, `rattle-tiny-api` |
-| Live updates, in any of these | Add `rattle-websocket` |
-| File uploads, in any of these | Add `rattle-upload` |
-| Email, from any of these | Add `rattle-email`, and `rattle-jobs` to send it in the background |
+| An API that keeps records in files | `api`, `store`, `store-files` |
+| An API with PostgreSQL | `api`, `store`, `store-postgres` |
+| Pages | `web` |
+| Pages with passkey sign-in | `web`, `session`, `passkey`, and a store |
+| Pages and an API in one server | `web`, `api` |
+| Live updates, in any of these | Add `websocket` |
+| File uploads, in any of these | Add `upload` |
+| Email, from any of these | Add `email`, and `jobs` to send it in the background |
 
 ## The parts, one at a time
 
@@ -58,39 +60,39 @@ An arrow means "depends on". All arrows point down: a library never depends on a
 
 ```mermaid
 flowchart TB
-    web["rattle-web<br/>pages"]
-    tiny["rattle-tiny-api<br/>APIs"]
-    axum["rattle-axum<br/>routes and server"]
+    web["web<br/>pages"]
+    api["api<br/>APIs"]
+    axum["axum<br/>routes and server"]
     core["axum-core<br/>requests, answers, callers"]
-    http["rattle-http<br/>messages and connections"]
-    json["rattle-json<br/>typed records"]
-    base["rattle-base<br/>locks, time, random bytes"]
+    http["http<br/>messages and connections"]
+    json["json<br/>typed records"]
+    base["base<br/>locks, time, random bytes"]
 
     web --> axum
-    tiny --> axum
+    api --> axum
     axum --> core
     core --> http
     core --> json
     http --> base
 
     classDef box fill:none,stroke:#64748b,stroke-width:1.5px
-    class web,tiny,axum,core,http,json,base box
+    class web,api,axum,core,http,json,base box
 ```
 
-The `rattle-axum` repo contains two libraries. `rattle-axum` runs the server. `axum-core` is smaller and has only the parts that add-ons need, such as requests, responses and errors.
+The `rattle-framework-axum` repo contains two libraries. `rattle-framework-axum` runs the server. `axum-core` is smaller and has only the parts that add-ons need, such as requests, responses and errors.
 
 ### Add-ons for requests
 
 ```mermaid
 flowchart TB
-    session["rattle-session<br/>who is signed in"]
-    websocket["rattle-websocket<br/>live updates"]
-    typescript["rattle-typescript<br/>a typed browser client"]
-    limit["rattle-rate-limit"]
-    upload["rattle-upload"]
+    session["session<br/>who is signed in"]
+    websocket["websocket<br/>live updates"]
+    typescript["typescript<br/>a typed browser client"]
+    limit["rate-limit"]
+    upload["upload"]
     core["axum-core"]
-    crypto["rattle-crypto"]
-    gzip["rattle-gzip"]
+    crypto["crypto"]
+    gzip["gzip"]
 
     session --> core
     websocket --> core
@@ -110,14 +112,14 @@ Add-ons depend on `axum-core` and not on the server or a framework. That is why 
 
 ```mermaid
 flowchart TB
-    jobs["rattle-jobs<br/>background jobs"]
-    files["rattle-store-files"]
-    storepg["rattle-store-postgres"]
-    store["rattle-store<br/>saves records"]
-    postgres["rattle-postgres<br/>runs SQL"]
-    json["rattle-json"]
-    base["rattle-base"]
-    crypto["rattle-crypto"]
+    jobs["jobs<br/>background jobs"]
+    files["store-files"]
+    storepg["store-postgres"]
+    store["store<br/>saves records"]
+    postgres["postgres<br/>runs SQL"]
+    json["json"]
+    base["base"]
+    crypto["crypto"]
 
     jobs --> store
     files --> store
@@ -131,17 +133,17 @@ flowchart TB
     class jobs,files,storepg,store,postgres,json,base,crypto box
 ```
 
-Your app reads and writes its data through `rattle-store`. A second library decides where the data is kept: in files, or in PostgreSQL. An app that uses files does not include any PostgreSQL code, and support for another database can be added later as a new library.
+Your app reads and writes its data through `rattle-framework-store`. A second library decides where the data is kept: in files, or in PostgreSQL. An app that uses files does not include any PostgreSQL code, and support for another database can be added later as a new library.
 
 ### Sign-in and email
 
 ```mermaid
 flowchart TB
-    passkey["rattle-passkey<br/>sign in without a password"]
-    email["rattle-email<br/>build a message"]
-    crypto["rattle-crypto"]
-    json["rattle-json"]
-    html["rattle-html"]
+    passkey["passkey<br/>sign in without a password"]
+    email["email<br/>build a message"]
+    crypto["crypto"]
+    json["json"]
+    html["html"]
 
     passkey --> crypto
     passkey --> json
@@ -158,39 +160,39 @@ These two do not need a web server, so you can also use them in other programs, 
 | Library | What it does | Depends on |
 |---|---|---|
 | **Frameworks** | | |
-| [rattle-web](https://github.com/jtrefry/rattle-web) | Pages, security headers, images and scripts | `rattle-axum`, `rattle-html`, `rattle-gzip`, `rattle-crypto` |
-| [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) | API keys, documentation, health checks, settings | `rattle-axum`, `rattle-crypto` |
+| [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) | Pages, security headers, images and scripts | `rattle-framework-axum`, `rattle-framework-html`, `rattle-framework-gzip`, `rattle-framework-crypto` |
+| [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) | API keys, documentation, health checks, settings | `rattle-framework-axum`, `rattle-framework-crypto` |
 | **Server** | | |
-| [rattle-axum](https://github.com/jtrefry/rattle-axum) | Routes and the web server | `axum-core` |
+| [rattle-framework-axum](https://github.com/jtrefry/rattle-framework-axum) | Routes and the web server | `axum-core` |
 | **Add-ons** | | |
-| [rattle-session](https://github.com/jtrefry/rattle-session) | Remembers who is signed in, with a signed cookie | `axum-core`, `rattle-crypto` |
-| [rattle-websocket](https://github.com/jtrefry/rattle-websocket) | Live messages over WebSockets | `axum-core`, `rattle-gzip` |
-| [rattle-typescript](https://github.com/jtrefry/rattle-typescript) | Generates a TypeScript client from your routes | `axum-core` |
-| [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) | Limits how many requests each address can make | `axum-core` |
-| [rattle-upload](https://github.com/jtrefry/rattle-upload) | File uploads | `axum-core` |
+| [rattle-framework-session](https://github.com/jtrefry/rattle-framework-session) | Remembers who is signed in, with a signed cookie | `axum-core`, `rattle-framework-crypto` |
+| [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket) | Live messages over WebSockets | `axum-core`, `rattle-framework-gzip` |
+| [rattle-framework-typescript](https://github.com/jtrefry/rattle-framework-typescript) | Generates a TypeScript client from your routes | `axum-core` |
+| [rattle-framework-rate-limit](https://github.com/jtrefry/rattle-framework-rate-limit) | Limits how many requests each address can make | `axum-core` |
+| [rattle-framework-upload](https://github.com/jtrefry/rattle-framework-upload) | File uploads | `axum-core` |
 | **Core** | | |
-| [axum-core](https://github.com/jtrefry/rattle-axum) | Requests, responses, errors, and who is calling | `rattle-http`, `rattle-json`, `rattle-base` |
+| [axum-core](https://github.com/jtrefry/rattle-framework-axum) | Requests, responses, errors, and who is calling | `rattle-framework-http`, `rattle-framework-json`, `rattle-framework-base` |
 | **Standalone** | | |
-| [rattle-jobs](https://github.com/jtrefry/rattle-jobs) | Background jobs, saved with your app's data | `rattle-store`, `rattle-json`, `rattle-base` |
-| [rattle-store-files](https://github.com/jtrefry/rattle-store-files) | Keeps records in files | `rattle-store`, `rattle-json`, `rattle-base` |
-| [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres) | Keeps records in PostgreSQL | `rattle-store`, `rattle-postgres`, `rattle-base` |
-| [rattle-store](https://github.com/jtrefry/rattle-store) | Saves records, with several changes together or not at all | `rattle-json`, `rattle-base` |
-| [rattle-postgres](https://github.com/jtrefry/rattle-postgres) | Runs your own SQL in PostgreSQL | `rattle-crypto`, `rattle-base` |
-| [rattle-passkey](https://github.com/jtrefry/rattle-passkey) | Sign-in with a fingerprint, a face scan or a security key | `rattle-json`, `rattle-crypto`, `rattle-base` |
-| [rattle-email](https://github.com/jtrefry/rattle-email) | Sends email through a mail program | `rattle-html`, `rattle-base` |
+| [rattle-framework-jobs](https://github.com/jtrefry/rattle-framework-jobs) | Background jobs, saved with your app's data | `rattle-framework-store`, `rattle-framework-json`, `rattle-framework-base` |
+| [rattle-framework-store-files](https://github.com/jtrefry/rattle-framework-store-files) | Keeps records in files | `rattle-framework-store`, `rattle-framework-json`, `rattle-framework-base` |
+| [rattle-framework-store-postgres](https://github.com/jtrefry/rattle-framework-store-postgres) | Keeps records in PostgreSQL | `rattle-framework-store`, `rattle-framework-postgres`, `rattle-framework-base` |
+| [rattle-framework-store](https://github.com/jtrefry/rattle-framework-store) | Saves records, with several changes together or not at all | `rattle-framework-json`, `rattle-framework-base` |
+| [rattle-framework-postgres](https://github.com/jtrefry/rattle-framework-postgres) | Runs your own SQL in PostgreSQL | `rattle-framework-crypto`, `rattle-framework-base` |
+| [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey) | Sign-in with a fingerprint, a face scan or a security key | `rattle-framework-json`, `rattle-framework-crypto`, `rattle-framework-base` |
+| [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email) | Sends email through a mail program | `rattle-framework-html`, `rattle-framework-base` |
 | **Foundation** | | |
-| [rattle-http](https://github.com/jtrefry/rattle-http) | Reads and writes HTTP, and calls other servers | `rattle-base` |
-| [rattle-base](https://github.com/jtrefry/rattle-base) | Locks, threads, clocks, random bytes and base64, in versions that cannot panic | |
-| [rattle-json](https://github.com/jtrefry/rattle-json) | Turns JSON into your types and back | |
-| [rattle-crypto](https://github.com/jtrefry/rattle-crypto) | Hashes, HMAC and signatures | |
-| [rattle-gzip](https://github.com/jtrefry/rattle-gzip) | Makes data smaller with gzip | |
-| [rattle-html](https://github.com/jtrefry/rattle-html) | Builds HTML that is always escaped | |
+| [rattle-framework-http](https://github.com/jtrefry/rattle-framework-http) | Reads and writes HTTP, and calls other servers | `rattle-framework-base` |
+| [rattle-framework-base](https://github.com/jtrefry/rattle-framework-base) | Locks, threads, clocks, random bytes and base64, in versions that cannot panic | |
+| [rattle-framework-json](https://github.com/jtrefry/rattle-framework-json) | Turns JSON into your types and back | |
+| [rattle-framework-crypto](https://github.com/jtrefry/rattle-framework-crypto) | Hashes, HMAC and signatures | |
+| [rattle-framework-gzip](https://github.com/jtrefry/rattle-framework-gzip) | Makes data smaller with gzip | |
+| [rattle-framework-html](https://github.com/jtrefry/rattle-framework-html) | Builds HTML that is always escaped | |
 
-A library that depends on `axum-core` may also use `rattle-http`, `rattle-json` and `rattle-base` directly, because `axum-core` already includes them.
+A library that depends on `axum-core` may also use `rattle-framework-http`, `rattle-framework-json` and `rattle-framework-base` directly, because `axum-core` already includes them.
 
 ## Rules for changing the libraries
 
-1. **An add-on may depend on `axum-core`, but never on `rattle-axum`.** If an add-on needs something that only the server has, extend `axum-core` so that the add-on can use it from there.
+1. **An add-on may depend on `axum-core`, but never on `rattle-framework-axum`.** If an add-on needs something that only the server has, extend `axum-core` so that the add-on can use it from there.
 2. **A framework never depends on a storage library, an outside service or an add-on.** The app chooses those.
 3. **List a library that only your tests use in `test_deps`,** not in `deps`. Otherwise it becomes part of every app that uses your library.
 4. **Before you add a type to a library, think about which traits it will need.** Rattle has the same rule as Rust: only the library that defines the type or the library that defines the trait can implement one for the other.

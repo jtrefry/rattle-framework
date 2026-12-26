@@ -37,9 +37,9 @@ SCRIPT = f"python3 libs/{FRAMEWORK}/scripts/app.py"
 COMPILER = "libs/rattle/rattle/build/rattle"
 MARK = f"# Everything below is written by {SCRIPT}. Do not edit it."
 START = {
-    ("web",): ["rattle-web", "rattle-axum"],
-    ("api",): ["rattle-tiny-api", "rattle-axum", "rattle-json"],
-    ("web", "api"): ["rattle-web", "rattle-tiny-api", "rattle-axum", "rattle-json", "rattle-store", "rattle-store-files"],
+    ("web",): ["rattle-framework-web", "rattle-framework-axum"],
+    ("api",): ["rattle-framework-api", "rattle-framework-axum", "rattle-framework-json"],
+    ("web", "api"): ["rattle-framework-web", "rattle-framework-api", "rattle-framework-axum", "rattle-framework-json", "rattle-framework-store", "rattle-framework-store-files"],
 }
 
 
@@ -55,13 +55,13 @@ def versions():
 
 
 def repos():
-    """What each repo needs. axum-core lives in the repo of rattle-axum."""
+    """What each repo needs. axum-core lives in the repo of rattle-framework-axum."""
     groups = json.loads((HERE / "graph.json").read_text())
     needs = {}
     for group in groups.values():
         for name, others in group.items():
-            repo = "rattle-axum" if name == "axum-core" else name
-            needs.setdefault(repo, set()).update("rattle-axum" if other == "axum-core" else other for other in others)
+            repo = "rattle-framework-axum" if name == "axum-core" else name
+            needs.setdefault(repo, set()).update("rattle-framework-axum" if other == "axum-core" else other for other in others)
     return {repo: others - {repo} for repo, others in needs.items()}
 
 
@@ -76,9 +76,16 @@ def with_needs(names):
     return sorted(found)
 
 
+def long_name(name):
+    """`session` or `rattle-session` as `rattle-framework-session`."""
+    if name in ("rattle-tiny-api", "tiny-api"):
+        return "rattle-framework-api"
+    return "rattle-framework-" + name.removeprefix("rattle-").removeprefix("framework-")
+
+
 def full_name(name):
-    """`session` or `rattle-session`, if it can be used today."""
-    name = name if name.startswith("rattle-") else f"rattle-{name}"
+    """The library that somebody means, if it can be used today."""
+    name = long_name(name)
     if name not in repos():
         sys.exit(f"There is no {name}. libs/{FRAMEWORK}/docs/features.md lists what there is.")
     if name not in versions()["libraries"]:
@@ -87,11 +94,12 @@ def full_name(name):
 
 
 def module_of(name):
+    """Bazel's name for a library or an app."""
     return name.replace("-", "_")
 
 
 def label(name):
-    return f"@{module_of(name)}//:{module_of(name).removeprefix('rattle_')}"
+    return f"@{module_of(name)}//:{module_of(name).removeprefix('rattle_framework_')}"
 
 
 def libraries_file(names):
@@ -104,7 +112,9 @@ def chosen(app):
     path = app / "libraries.bzl"
     if not path.is_file():
         sys.exit("There is no libraries.bzl here. Run this in the folder of an app that app.py made.")
-    return sorted(module.replace("_", "-") for module in re.findall(r'"@(rattle_\w+)//:', path.read_text()))
+    # An older app has names such as `@rattle_json` here. `setup` writes the new ones.
+    found = re.findall(r'"@(rattle_\w+)//:', path.read_text())
+    return sorted(long_name(module.replace("_", "-")) for module in found)
 
 
 def module_file(text, names):
@@ -207,7 +217,7 @@ def new(folder, kinds):
     template = "both" if len(kinds) == 2 else kinds[0]
     for part in ("common", template):
         shutil.copytree(HERE / "templates" / part, app, dirs_exist_ok=True)
-    guides = {"web": "`libs/rattle-web/llms.txt`", "api": "`libs/rattle-tiny-api/llms.txt`"}
+    guides = {"web": "`libs/rattle-framework-web/llms.txt`", "api": "`libs/rattle-framework-api/llms.txt`"}
     fill = {"APP_NAME": name, "APP_TARGET": module_of(name), "APP_GUIDES": " and ".join(guides[kind] for kind in kinds), "APP_SCRIPT": SCRIPT}
     for path in app.rglob("*"):
         if path.is_file():
@@ -295,7 +305,7 @@ def main():
         setup(app, sorted({*names, *more}))
         print("In BUILD.bazel, LIBRARIES has them already. Read: " + ", ".join(f"libs/{name}/README.md" for name in more))
     elif asked.command == "remove":
-        gone = {name if name.startswith("rattle-") else f"rattle-{name}" for name in asked.library}
+        gone = {long_name(name) for name in asked.library}
         if gone - set(names):
             sys.exit(f"libraries.bzl does not name {', '.join(sorted(gone - set(names)))}.")
         setup(app, sorted(set(names) - gone))

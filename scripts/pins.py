@@ -34,8 +34,16 @@ def git(*args, folder=None):
     return subprocess.run(["git", *where, *args], capture_output=True, text=True)
 
 
+def today(repo):
+    """What a repo is called now. An older commit pins `jtrefry/rattle-json`."""
+    if not repo.startswith("jtrefry/rattle-") or repo.startswith("jtrefry/rattle-framework"):
+        return repo
+    name = repo.removeprefix("jtrefry/rattle-")
+    return "jtrefry/rattle-framework-" + ("api" if name == "tiny-api" else name)
+
+
 def read_pins(text):
-    return {repo: commit for _, repo, commit in PIN.findall(text)}
+    return {today(repo): commit for _, repo, commit in PIN.findall(text)}
 
 
 def pin_list(folder):
@@ -115,11 +123,11 @@ def left_out(folder):
     if not (readme.is_file() and module.is_file()):
         return []
     text = readme.read_text()
-    told = set(re.findall(r"git clone \S*/rattle-([\w-]+)", text))
+    told = set(re.findall(r"git clone \S*/rattle-framework-([\w-]+)", text))
     for names in re.findall(r"for name in ([\w -]+); do git clone", text):
         told.update(names.split())
-    needed = re.findall(r'path = "\.\./rattle-([\w-]+)"', module.read_text())
-    return [f"README.md does not say to clone rattle-{name}, which MODULE.bazel needs"
+    needed = re.findall(r'path = "\.\./rattle-framework-([\w-]+)"', module.read_text())
+    return [f"README.md does not say to clone rattle-framework-{name}, which MODULE.bazel needs"
             for name in needed if told and name not in told]
 
 
@@ -139,7 +147,7 @@ def main():
             for repo, commit in moved.items():
                 if commit != pins[repo]:
                     print(f"moved {short(repo)} {pins[repo][:7]} to {commit[:7]}")
-            path.write_text(PIN.sub(lambda m: m[1] + moved[m[2]], text))
+            path.write_text(PIN.sub(lambda m: m[1] + moved[today(m[2])], text))
             pins = moved
         problems, notes = check(pins, libraries)
     for note in notes:

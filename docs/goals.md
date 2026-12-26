@@ -2,7 +2,7 @@
 
 ## The design
 
-There are two frameworks: [rattle-web](https://github.com/jtrefry/rattle-web) for websites and [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. Both are built from the same set of small libraries. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs.
+There are two frameworks: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites and [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. Both are built from the same set of small libraries. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs.
 
 ## Why it is built this way
 

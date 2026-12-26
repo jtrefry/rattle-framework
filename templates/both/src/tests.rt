@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use axum::http::{HeaderMap, Method, Request, Uri, Version};
 use store::Store;
-use tiny_api::{Config, Keys};
+use api::{Config, Keys};
 
 use crate::App;
 

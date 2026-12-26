@@ -25,22 +25,22 @@ class Check(unittest.TestCase):
         self.assertEqual(problems(GRAPH, PAGE), [])
 
     def test_an_add_on_may_not_need_the_server(self):
-        self.found("use axum-core", "add-ons", "rattle-upload", ["rattle-axum"])
+        self.found("use axum-core", "add-ons", "rattle-framework-upload", ["rattle-framework-axum"])
 
     def test_a_framework_may_not_need_storage(self):
-        self.found("must not need rattle-store", "frameworks", "rattle-web", ["rattle-axum", "rattle-store"])
+        self.found("must not need rattle-framework-store", "frameworks", "rattle-framework-web", ["rattle-framework-axum", "rattle-framework-store"])
 
     def test_no_circles(self):
-        self.found("goes in a circle", "foundation", "rattle-base", ["rattle-http"])
+        self.found("goes in a circle", "foundation", "rattle-framework-base", ["rattle-framework-http"])
 
     def test_no_unknown_names(self):
-        self.found("rattle-nothing, which is not", "foundation", "rattle-base", ["rattle-nothing"])
+        self.found("rattle-nothing, which is not", "foundation", "rattle-framework-base", ["rattle-nothing"])
 
     def test_the_list_must_agree(self):
-        self.found("rattle-gzip: graph.json has", page=PAGE.replace("[rattle-gzip](", "[rattle-zip]("))
+        self.found("rattle-framework-gzip: graph.json has", page=PAGE.replace("[rattle-framework-gzip](", "[rattle-zip]("))
 
     def test_the_diagrams_must_agree(self):
-        self.found("a diagram has rattle-email --> rattle-json", page=PAGE.replace("email --> html", "email --> json"))
+        self.found("a diagram has rattle-framework-email --> rattle-framework-json", page=PAGE.replace("email --> html", "email --> json"))
 
     def test_no_sideways_diagrams(self):
         self.found("does not run from top to bottom", page=PAGE.replace("flowchart TB", "flowchart LR", 1))

@@ -27,25 +27,29 @@ def run(*command, folder):
 
 class Plain(unittest.TestCase):
     def test_a_library_brings_all_that_it_needs_and_no_more(self):
-        self.assertEqual(script.with_needs(["rattle-store-files"]), ["rattle-base", "rattle-json", "rattle-store", "rattle-store-files"])
-        session = script.with_needs(["rattle-session"])
-        self.assertIn("rattle-axum", session)
+        self.assertEqual(script.with_needs(["rattle-framework-store-files"]), ["rattle-framework-base", "rattle-framework-json", "rattle-framework-store", "rattle-framework-store-files"])
+        session = script.with_needs(["rattle-framework-session"])
+        self.assertIn("rattle-framework-axum", session)
         self.assertNotIn("axum-core", session)
-        self.assertNotIn("rattle-postgres", session)
+        self.assertNotIn("rattle-framework-postgres", session)
 
     def test_what_is_written_is_read_back(self):
-        names = ["rattle-store-files", "rattle-tiny-api", "rattle-web"]
+        names = ["rattle-framework-api", "rattle-framework-store-files", "rattle-framework-web"]
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "libraries.bzl").write_text(script.libraries_file(names))
             self.assertEqual(script.chosen(Path(folder)), names)
+            # An app from before the libraries were renamed. `setup` gives it the new names.
+            old = '"@rattle_store_files//:store_files", "@rattle_tiny_api//:tiny_api", "@rattle_web//:web"'
+            (Path(folder) / "libraries.bzl").write_text(old)
+            self.assertEqual(script.chosen(Path(folder)), names)
 
     def test_an_apps_own_part_of_the_module_stays(self):
-        once = script.module_file('module(name = "a")\n\nbazel_dep(name = "mine", version = "1")\n', ["rattle-store"])
+        once = script.module_file('module(name = "a")\n\nbazel_dep(name = "mine", version = "1")\n', ["rattle-framework-store"])
         self.assertIn('bazel_dep(name = "mine", version = "1")', once)
-        twice = script.module_file(once, ["rattle-base"])
+        twice = script.module_file(once, ["rattle-framework-base"])
         self.assertIn('"mine"', twice)
-        self.assertNotIn("rattle_store", twice)
-        self.assertEqual(once, script.module_file(twice, ["rattle-store"]))
+        self.assertNotIn("rattle_framework_store", twice)
+        self.assertEqual(once, script.module_file(twice, ["rattle-framework-store"]))
 
     def test_every_starting_app_has_versions_and_templates(self):
         for kinds, names in script.START.items():
@@ -71,7 +75,7 @@ class WholeApp(unittest.TestCase):
         os.environ.pop("XDG_CONFIG_HOME", None)
         versions = json.loads((ROOT / "versions.json").read_text())
         # For the test of a library that has no code yet.
-        versions["libraries"].pop("rattle-email", None)
+        versions["libraries"].pop("rattle-framework-email", None)
         for name in versions["libraries"]:
             versions["libraries"][name] = cls.repo(f"jtrefry/{name}", {"README.md": name})
         versions["rattle"]["commit"] = cls.repo("anthropics/rattle", {"rattle/.gitignore": "/build\n"})
@@ -126,19 +130,19 @@ class WholeApp(unittest.TestCase):
         for path in app.rglob("*"):
             if path.is_file() and "libs" not in path.parts and ".git" not in path.parts:
                 self.assertNotRegex(path.read_text(), r"APP_[A-Z]+", str(path))
-        self.assertFalse((app / "libs/rattle-html").exists())
+        self.assertFalse((app / "libs/rattle-framework-html").exists())
 
         code, said = self.tell(app, "add", "session", "store-postgres")
         self.assertEqual(code, 0, said)
-        self.assertTrue((app / "libs/rattle-postgres/README.md").is_file())
-        self.assertIn('"@rattle_store_postgres//:store_postgres"', (app / "libraries.bzl").read_text())
+        self.assertTrue((app / "libs/rattle-framework-postgres/README.md").is_file())
+        self.assertIn('"@rattle_framework_store_postgres//:store_postgres"', (app / "libraries.bzl").read_text())
         self.assertEqual(self.wrong(app), [])
 
         code, said = self.tell(app, "remove", "store-postgres")
         self.assertEqual(code, 0, said)
-        self.assertFalse((app / "libs/rattle-postgres").exists())
+        self.assertFalse((app / "libs/rattle-framework-postgres").exists())
         self.assertNotIn("postgres", (app / "MODULE.bazel").read_text() + (app / ".gitmodules").read_text())
-        self.assertTrue((app / "libs/rattle-session").exists())
+        self.assertTrue((app / "libs/rattle-framework-session").exists())
         self.assertEqual(self.wrong(app), [])
         # What was taken out can come back.
         self.assertEqual(self.tell(app, "add", "store-postgres")[0], 0)
@@ -147,8 +151,8 @@ class WholeApp(unittest.TestCase):
     def test_wrong_names_and_folders_are_refused(self):
         app = self.new("names", "--web")
         self.assertIn("planned, and has no code yet", self.tell(app, "add", "email")[1])
-        self.assertIn("There is no rattle-nothing", self.tell(app, "add", "nothing")[1])
-        self.assertIn("does not name rattle-jobs", self.tell(app, "remove", "jobs")[1])
+        self.assertIn("There is no rattle-framework-nothing", self.tell(app, "add", "nothing")[1])
+        self.assertIn("does not name rattle-framework-jobs", self.tell(app, "remove", "jobs")[1])
         make = [sys.executable, str(self.framework / "scripts/app.py"), "new"]
         self.assertIn("is there already", run(*make, "names", "--web", folder=self.space)[1])
         self.assertIn("is there already", run(*make, "compiler", "--web", folder=self.space)[1])
@@ -158,7 +162,7 @@ class WholeApp(unittest.TestCase):
     def test_each_kind_of_damage_is_found_and_setup_mends_it(self):
         app = self.new("damage", "--web", "--api")
         for harm, words in [
-            (lambda: shutil.rmtree(app / "libs/rattle-html"), "libs/rattle-html is missing"),
+            (lambda: shutil.rmtree(app / "libs/rattle-framework-html"), "libs/rattle-framework-html is missing"),
             (lambda: (app / "libs/rattle/rattle/build/rattle").write_bytes(b"other"), "The compiler is missing, or is not the one"),
             (lambda: (app / "MODULE.bazel").write_text('module(name = "damage")\n'), "MODULE.bazel does not fit"),
         ]:
@@ -175,8 +179,8 @@ class WholeApp(unittest.TestCase):
             (app / path).write_text(change(text))
             self.assertIn(words, "\n".join(self.wrong(app)))
             (app / path).write_text(text)
-        (app / "libs/rattle-json/README.md").write_text("mine")
-        self.assertIn("libs/rattle-json was edited here", "\n".join(self.wrong(app)))
+        (app / "libs/rattle-framework-json/README.md").write_text("mine")
+        self.assertIn("libs/rattle-framework-json was edited here", "\n".join(self.wrong(app)))
 
     def test_a_compiler_that_is_not_the_tested_one_is_not_kept(self):
         app = self.new("tampered", "--web")
@@ -202,18 +206,18 @@ class WholeApp(unittest.TestCase):
         self.assertEqual(run("git", "status", "--porcelain", folder=clone), (0, ""))
 
         # A library moves, and the framework with it.
-        newer = self.repo("jtrefry/rattle-json", {"README.md": "newer"})
+        newer = self.repo("jtrefry/rattle-framework-json", {"README.md": "newer"})
         versions = json.loads((self.framework / "versions.json").read_text())
-        versions["libraries"]["rattle-json"] = newer
+        versions["libraries"]["rattle-framework-json"] = newer
         (self.framework / "versions.json").write_text(json.dumps(versions))
         self.commit(self.framework, "a newer set")
-        self.assertEqual((clone / "libs/rattle-json/README.md").read_text(), "rattle-json")
+        self.assertEqual((clone / "libs/rattle-framework-json/README.md").read_text(), "rattle-framework-json")
         code, said = self.tell(clone, "update")
         self.assertEqual(code, 0, said)
-        self.assertEqual((clone / "libs/rattle-json/README.md").read_text(), "newer")
+        self.assertEqual((clone / "libs/rattle-framework-json/README.md").read_text(), "newer")
         self.assertEqual(self.wrong(clone), [])
         changed = run("git", "status", "--porcelain", folder=clone)[1].split()
-        self.assertEqual(sorted(changed), ["M", "M", "libs/rattle-framework", "libs/rattle-json"])
+        self.assertEqual(sorted(changed), ["M", "M", "libs/rattle-framework", "libs/rattle-framework-json"])
 
 
 if __name__ == "__main__":
