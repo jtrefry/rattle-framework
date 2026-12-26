@@ -8,6 +8,25 @@ import sys
 from pathlib import Path
 
 
+BOX = "classDef box fill:none,stroke:#64748b,stroke-width:1.5px"
+
+
+def style(diagram):
+    """What in a Mermaid diagram does not follow the style in AGENTS.md."""
+    found = []
+    if not diagram.startswith("flowchart TB\n"):
+        found.append("a diagram does not run from top to bottom: use flowchart TB")
+    if BOX not in diagram:
+        found.append(f"a diagram needs this line: {BOX}")
+    boxes = set(re.findall(r"^\s*(\w+)\[", diagram, re.M))
+    classed = re.search(r"^\s*class ([\w,]+) box$", diagram, re.M)
+    if boxes != set(classed[1].split(",") if classed else []):
+        found.append("a diagram's class line must name every box")
+    if re.search(r"theme|[^-]color:", diagram):
+        found.append("a diagram sets a theme or a label color")
+    return found
+
+
 def problems(groups, page):
     """Everything wrong with the graph or the page, in words."""
     graph = {name: needs for group in groups.values() for name, needs in group.items()}
@@ -38,20 +57,25 @@ def problems(groups, page):
         if sorted(graph.get(name, ["(missing)"])) != sorted(listed.get(name, ["(missing)"])):
             found.append(f"{name}: graph.json has {graph.get(name)}, and the complete list has {listed.get(name)}")
 
-    drawn = re.findall(r"^\s*([\w-]+)(?:\[[^\]]*\])? --> ([\w-]+)", page, re.M)
-    for name, other in drawn:
-        if name in graph and other not in graph[name]:
-            found.append(f"a diagram has {name} --> {other}, which is not in graph.json")
-    if not any(name in graph for name, _ in drawn):
-        found.append("found no arrows in the diagrams")
-    if re.search(r"(flowchart|graph) (LR|RL)", page):
-        found.append("a diagram runs sideways: use flowchart TD")
+    arrows = 0
+    for diagram in re.findall(r"```mermaid\n(.*?)```", page, re.S):
+        found += style(diagram)
+        names = dict(re.findall(r'^\s*(\w+)\["([\w-]+)', diagram, re.M))
+        for start, end in re.findall(r"^\s*(\w+) --> (\w+)$", diagram, re.M):
+            name, other = names.get(start), names.get(end)
+            if name in graph and other not in graph[name]:
+                found.append(f"a diagram has {name} --> {other}, which is not in graph.json")
+            arrows += name in graph
+    if not arrows:
+        found.append("found no libraries in the diagrams")
     return found
 
 
 def main():
     root = Path(__file__).resolve().parent.parent
     found = problems(json.loads((root / "graph.json").read_text()), (root / "docs/dependencies.md").read_text())
+    for diagram in re.findall(r"```mermaid\n(.*?)```", (root / "README.md").read_text(), re.S):
+        found += style(diagram)
     if found:
         sys.exit("\n".join(found))
     print("docs/dependencies.md and graph.json agree")

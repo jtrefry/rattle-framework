@@ -9,20 +9,26 @@ You need this page if you choose libraries for an app, or if you change one of t
 An app starts from a framework, adds what it needs, and everything below comes along.
 
 ```mermaid
-flowchart TD
-  app(["Your app"])
-  fw["Frameworks<br/>rattle-web, rattle-tiny-api"]
-  add["Add-ons you pick<br/>sign-in, live updates, uploads"]
-  rec["Records and jobs you pick<br/>in files or PostgreSQL"]
-  server["Server<br/>rattle-axum"]
-  core["Core<br/>what every add-on builds on"]
-  base["Foundation<br/>HTTP, JSON, HTML, crypto, gzip"]
-  app --> fw & add & rec
-  fw --> server
-  server --> core
-  add --> core
-  core --> base
-  rec --> base
+flowchart TB
+    app["Your app"]
+    frameworks["Frameworks<br/>rattle-web, rattle-tiny-api"]
+    addons["Add-ons you pick<br/>sign-in, live updates, uploads"]
+    records["Records and jobs you pick<br/>in files or PostgreSQL"]
+    server["Server<br/>rattle-axum"]
+    core["Core<br/>what every add-on builds on"]
+    foundation["Foundation<br/>HTTP, JSON, HTML, crypto, gzip"]
+
+    app --> frameworks
+    app --> addons
+    app --> records
+    frameworks --> server
+    server --> core
+    addons --> core
+    core --> foundation
+    records --> foundation
+
+    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
+    class app,frameworks,addons,records,server,core,foundation box
 ```
 
 An arrow means "is built on". Every arrow points down. That is the whole idea: a library never knows about what is above it, so you can take one without the rest.
@@ -44,13 +50,24 @@ An arrow means "is built on". Every arrow points down. That is the whole idea: a
 ### From a framework down to the foundation
 
 ```mermaid
-flowchart TD
-  rattle-web["rattle-web<br/>pages"] --> rattle-axum
-  rattle-tiny-api["rattle-tiny-api<br/>APIs"] --> rattle-axum
-  rattle-axum["rattle-axum<br/>routes and server"] --> axum-core
-  axum-core["axum-core<br/>requests, answers, callers"] --> rattle-http
-  axum-core --> rattle-json
-  rattle-http --> rattle-base["rattle-base<br/>locks, time, random bytes"]
+flowchart TB
+    web["rattle-web<br/>pages"]
+    tiny["rattle-tiny-api<br/>APIs"]
+    axum["rattle-axum<br/>routes and server"]
+    core["axum-core<br/>requests, answers, callers"]
+    http["rattle-http<br/>messages and connections"]
+    json["rattle-json<br/>typed records"]
+    base["rattle-base<br/>locks, time, random bytes"]
+
+    web --> axum
+    tiny --> axum
+    axum --> core
+    core --> http
+    core --> json
+    http --> base
+
+    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
+    class web,tiny,axum,core,http,json,base box
 ```
 
 `axum-core` is a second, smaller library inside the `rattle-axum` repo. It holds what an add-on needs, and nothing about running a server.
@@ -58,14 +75,26 @@ flowchart TD
 ### Add-ons for requests
 
 ```mermaid
-flowchart TD
-  rattle-session["rattle-session<br/>who is signed in"] --> axum-core
-  rattle-websocket["rattle-websocket<br/>live updates"] --> axum-core
-  rattle-typescript["rattle-typescript<br/>a typed browser client"] --> axum-core
-  rattle-rate-limit --> axum-core
-  rattle-upload --> axum-core
-  rattle-session --> rattle-crypto
-  rattle-websocket --> rattle-gzip
+flowchart TB
+    session["rattle-session<br/>who is signed in"]
+    websocket["rattle-websocket<br/>live updates"]
+    typescript["rattle-typescript<br/>a typed browser client"]
+    limit["rattle-rate-limit"]
+    upload["rattle-upload"]
+    core["axum-core"]
+    crypto["rattle-crypto"]
+    gzip["rattle-gzip"]
+
+    session --> core
+    websocket --> core
+    typescript --> core
+    limit --> core
+    upload --> core
+    session --> crypto
+    websocket --> gzip
+
+    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
+    class session,websocket,typescript,limit,upload,core,crypto,gzip box
 ```
 
 They need the core and never the server, so they work the same with either framework.
@@ -73,14 +102,26 @@ They need the core and never the server, so they work the same with either frame
 ### Records and jobs
 
 ```mermaid
-flowchart TD
-  rattle-jobs["rattle-jobs<br/>work to do later"] --> rattle-store
-  rattle-store-files --> rattle-store
-  rattle-store-postgres --> rattle-store
-  rattle-store-postgres --> rattle-postgres["rattle-postgres<br/>any SQL"]
-  rattle-store["rattle-store<br/>what storage must do"] --> rattle-json
-  rattle-store --> rattle-base
-  rattle-postgres --> rattle-crypto
+flowchart TB
+    jobs["rattle-jobs<br/>work to do later"]
+    files["rattle-store-files"]
+    storepg["rattle-store-postgres"]
+    store["rattle-store<br/>what storage must do"]
+    postgres["rattle-postgres<br/>any SQL"]
+    json["rattle-json"]
+    base["rattle-base"]
+    crypto["rattle-crypto"]
+
+    jobs --> store
+    files --> store
+    storepg --> store
+    storepg --> postgres
+    store --> json
+    store --> base
+    postgres --> crypto
+
+    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
+    class jobs,files,storepg,store,postgres,json,base,crypto box
 ```
 
 `rattle-store` says what storage must do. Each kind of storage is a library of its own, so an app that keeps records in files has no PostgreSQL in it. Another database would be one more library beside these two.
@@ -88,10 +129,19 @@ flowchart TD
 ### Sign-in and email
 
 ```mermaid
-flowchart TD
-  rattle-passkey["rattle-passkey<br/>sign in without a password"] --> rattle-crypto
-  rattle-passkey --> rattle-json
-  rattle-email --> rattle-html
+flowchart TB
+    passkey["rattle-passkey<br/>sign in without a password"]
+    email["rattle-email<br/>build a message"]
+    crypto["rattle-crypto"]
+    json["rattle-json"]
+    html["rattle-html"]
+
+    passkey --> crypto
+    passkey --> json
+    email --> html
+
+    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
+    class passkey,email,crypto,json,html box
 ```
 
 Neither knows anything about requests, so they work in a program that is not a server too.
