@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_test")
+load("//:libraries.bzl", "LIBRARIES")
+
+rattle_binary(
+    name = "APP_TARGET",
+    # `routes!` checks its table in the compiler.
+    const_eval = True,
+    # A test that fails has to panic. The program itself may not.
+    unproved_tests = ["tests"],
+    deps = ["@rattle//library/std"] + LIBRARIES,
+)
+
+rattle_test(
+    name = "test",
+    size = "small",
+    const_eval = True,
+    crate = ":APP_TARGET",
+    # Only the tests go unproved. `:APP_TARGET` is proved in full.
+    proved = False,
+)

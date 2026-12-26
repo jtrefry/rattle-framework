@@ -20,3 +20,6 @@ These are the rules for every framework and library repo. Each repo's own `AGENT
 - Change `graph.json` and `docs/dependencies.md` together. `python3 scripts/check.py` says if they differ, and if a diagram does not follow the style.
 - Diagrams here run from top to bottom: `flowchart TB`. Keep each one small enough to read on a phone.
 - When a library is ready, or something moves, update `docs/features.md` and the plan in the same pull request.
+- `scripts/app.py` makes apps and keeps their libraries together. `scripts/app_test.py` tests it on pretend repos, and CI makes, builds and tests an app of each kind.
+- After merges in the libraries, move the tested set here: `python3 scripts/versions.py update`. Apps get it with `app.py update`, so merge it only when CI has built all three apps.
+- `scripts/fits.py FOLDER...` checks that a library's build files ask for what the graph says, and no more. Run it before a pull request in a library.

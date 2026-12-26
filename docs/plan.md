@@ -1,9 +1,9 @@
 # The plan, up to 1.0
 
-What each library is for, and what it is built on, is in [dependencies.md](dependencies.md). What works today is in [features.md](features.md). This page has the designs behind them, the order of work, and what a trial showed.
+What each library is for, and what it is built on, is in [dependencies.md](dependencies.md). What works today is in [features.md](features.md). This page has the designs behind them, the order of work, and what a trial showed. Steps 1 to 8 are done.
 
 - [The designs](#the-designs)
-- [How an app will get its libraries](#how-an-app-will-get-its-libraries)
+- [How an app gets its libraries](#how-an-app-gets-its-libraries)
 - [Order of work](#order-of-work)
 - [What the trial showed](#what-the-trial-showed)
 - [Waiting for TLS](plans/tls.md)
@@ -14,16 +14,16 @@ These must be right before 1.0, because apps and libraries will be built on them
 
 ### Who is calling
 
-A route that is not `public` needs a handler whose first argument is a `Caller`. API keys become one, just like a signed-in person:
+A route that is not `public` needs a handler whose first argument is a `Caller`. An API key is one, just like a signed-in person:
 
 ```rust
 fn page(SignedIn(me): SignedIn<Account>) -> Page
 fn count(ApiKey(who): ApiKey, Path(id): Path<String>) -> Result<Json<Count>, HttpError>
 ```
 
-The special `keyed` rule goes away, so one route table can hold both. A `Caller` also says how it signs in, for OpenAPI. A handler with no `Caller` does not compile.
+So one route table can hold both. A `Caller` also says how it signs in, for OpenAPI. A handler with no `Caller` does not compile.
 
-**An API must not tell strangers which routes it has.** Today, a caller with no key gets `401` for everything. Checked only in the handler, a wrong method or an unknown path would answer `405` or `404` instead. So `tiny_api::routes!` calls `call.hide_routes()` when there is no valid key, and then those answer `401` too, with the same text as today. An app with pages does not hide its routes.
+**An API must not tell strangers which routes it has.** Checked only in the handler, a wrong method or an unknown path would answer `405` or `404`, and a route that is there `401`. So `tiny_api::routes!` calls `call.hide_routes()` when there is no valid key, and then all of them answer `401`. For the same reason `/openapi.json` needs a key. An app with pages does not hide its routes.
 
 ### Checks before every request
 
@@ -33,14 +33,14 @@ A flat list, run in order. The first refusal is the answer:
 routes! { App, [axum::refuse_cross_site, rate_limit::limit] { ... } }
 ```
 
-The short form without a list keeps `refuse_cross_site`. `web::routes!` keeps its security headers. The checks are not nested: Rattle limits how deep generic types may go, and code that is nested too deeply can stop at run time even when it is proved.
+The short form without a list keeps `refuse_cross_site`. The `routes!` of both frameworks always runs it, before the checks in the list. The checks are not nested: Rattle limits how deep generic types may go, and code that is nested too deeply can stop at run time even when it is proved.
 
 ### Openings in the core
 
 - **Take over a connection:** `Line` and `Counted` become public, which is all that WebSockets needed.
 - **Another kind of connection:** the `Transport` trait in `rattle-http`, with `Client::send_over`. TLS goes here.
 - **The list of routes:** `rattle-typescript` and OpenAPI take `&Api`, not a server.
-- **Errors:** `HttpError: From<io::Error>`. A name that cannot be used answers `400`. Anything else answers `500` and goes to the log, and the caller sees no details. Still to add: `503` when `change` gives up.
+- **Errors:** `HttpError: From<io::Error>`. A name that cannot be used answers `400`. `change` giving up answers `503`. Anything else answers `500`. Both go to the log, and the caller sees no details.
 
 ### Pages
 
@@ -48,7 +48,7 @@ The short form without a list keeps `refuse_cross_site`. `web::routes!` keeps it
 
 ### A route that captures too little
 
-Today every server builds a description of its whole API at start, only to catch a `Path` that wants more than its route captures. The compiler can catch it, with an error that names the problem (`the_path_captures_too_little_for_its_handler`). Apps that publish no API description then stop carrying one: 26% less code in an app with 12 record types.
+The compiler catches a `Path` that wants more than its route captures, with an error that names the problem (`the_path_captures_too_little_for_its_handler`). Before, every server built a description of its whole API at start, only to catch that. Without it, an app with 12 record types had 26% less code.
 
 ### The store
 
@@ -76,12 +76,12 @@ app.store.change(|change| {
 - **No version numbers.** The content is compared, so today's files and today's PostgreSQL table work as they are.
 - **An error is checked too.** Before `change` returns an error, it makes sure the records it was based on were all there at one moment.
 - **Writes only inside `change`,** and there is no `list` there. Nobody can decide from a list that somebody else is adding to.
-- **Folders** separate owners and kinds. `ana` never sees records of `ana-b`, which today's `list("ana-", ...)` does.
+- **Folders** separate owners and kinds. `ana` never sees records of `ana-b`, which a list by the start of a name would.
 - **Tests use `Store::memory()`,** which works for any storage type. An app cannot swap the type itself in a test, because Rattle allows only `cfg(test)` and not `cfg(not(test))`.
-- **`list` returns the records,** not only their names. Today 100 notes take 101 reads.
+- **`list` returns the records,** not only their names.
 - **Files:** one record is saved by moving a finished file into place. Several are first written to `save.plan`, and whoever opens the folder next finishes it. On opening, every folder is made safe from a power cut before anybody reads it. One program per folder.
 - **PostgreSQL:** a lock for each key, in sorted order, inside one transaction. Never send a save again after its commit was sent: it may have happened. Listing uses an index on `id COLLATE "C"`.
-- **To add:** several connections in `rattle-store-postgres`. The trial used one for each store.
+- **Several connections.** Up to 8 are opened when they are needed. One that broke while idle is replaced, which is safe because nothing was sent on it.
 
 Two limits to document. An old program and a new one must not write to the same records at once, because the old one takes no locks. And before going back to an old program after a crash, start the new one once, so that no `save.plan` is left.
 
@@ -89,48 +89,23 @@ Two limits to document. An old program and a new one must not write to the same 
 
 A job is added in the same `change` as its records, so there is never one without the other. Its name starts with the time it is due, so the next job is always first. Taking a job moves it to the time when its worker is late. If the worker dies, the job comes back by itself. `finish` goes in the same `change` as the job's result, so the result is saved once.
 
-Work outside the store, such as sending an email, can happen twice. The docs must say so. To add: stop after a number of tries, and keep the failed jobs where they can be seen.
+Work outside the store, such as sending an email, can happen twice, and the docs say so. After 10 tries a job is put aside, where `failed` lists it and `again` tries it once more.
 
-## How an app will get its libraries
+## How an app gets its libraries
 
-As git submodules, with **the app as the parent**. The app's own repo then records the exact commit of each library.
+As git submodules, with **the app as the parent**. [Start an app](start.md) says how. The set that was tested together is in [versions.json](../versions.json), and CI builds and tests a new app of each kind with it.
 
-```
-my-app/
-  MODULE.bazel        one entry for each library, with path = "libs/..."
-  .bazelignore        libs
-  AGENTS.md           made by the script, with the rules below
-  src/ proofs/
-  libs/rattle         the compiler, at its pinned commit
-  libs/rattle-base  libs/rattle-http  libs/rattle-axum ...
-```
-
-Bazel reads library paths only from the app's own `MODULE.bazel`. So the app must list every library, those it uses indirectly too. That is dull and easy to get wrong, so scripts in this repo will do it:
-
-- `new-app NAME --web --api --files`: makes a working app with a test, the compiler (checked by its hash) and the libraries.
-- `add session`: adds a library with all that it needs, from the graph.
-- `update`: moves every library to the newest set that was tested together.
-- `check`: says what is missing or does not fit, with the command that fixes it.
-
-What every app's `AGENTS.md` will tell an agent:
-
-1. After cloning, or if the build says "No MODULE.bazel ... found", run `git submodule update --init`.
-2. To add a feature, look in [features.md](features.md) first. Use `add NAME`. Do not write your own version of what is there.
-3. Never edit a file in `libs/`. Change the library in its own repo, then `update`.
-4. Never remove `#![never_panics]` or use `proved = False` outside tests.
-5. Commit `.gitmodules`, `MODULE.bazel` and `libs/` together.
-
-Work on the libraries themselves stays as it is now: clones side by side in one folder.
+Work on the libraries themselves stays as it was: clones side by side in one folder.
 
 ## Order of work
 
-Steps 1 and 2 are under way.
+Steps 1 to 8 are done. Step 9 is next.
 
 From the bottom of the graph up. In each step, all repos keep passing their tests. Each repo gets its own branch and pull request, and nothing is published before its merge.
 
 | Step | What | Done when |
 |---|---|---|
-| 1 | **`rattle-framework`:** the goals, the graph for people (Mermaid, top to bottom), the feature table, `docs/plans` with what waits for TLS, the agent rules, the graph as a list with its check. Create the other 13 repos with a README. Still to do: compare each repo's `BUILD.bazel` with the graph, and move `pins.py` here from tiny-api | A wrong dependency fails CI |
+| 1 | **`rattle-framework`:** the goals, the graph for people (Mermaid, top to bottom), the feature table, `docs/plans` with what waits for TLS, the agent rules, the graph as a list with its check. Create the other 13 repos with a README. | A wrong dependency fails CI |
 | 2 | **Every existing repo:** one sentence and a link to the goals and the graph, first in `AGENTS.md` and near the top of the README. `libraries.md` in tiny-api, and "Build a feature only when an app needs it" in `rattle-web`, give way to the link. Copyright notices of our own go, and those of outside projects stay | No repo repeats the goals or the graph, and CI finds no notice of our own |
 | 3 | **`rattle-base`, `rattle-html`.** `http`, `axum` and `postgres` use base. `http` still offers the same names, so nothing breaks | All old tests pass unchanged |
 | 4 | **`axum-core`** with the openings described above, `Transport`, and the compiler check for paths | An add-on in another repo builds with full proofs |
@@ -165,4 +140,4 @@ On 2026-12-26, on copies of the repos, with the compiler at `3237c14`. All libra
 
 What the tests changed in the design: `Page`, the wait between tries, making folders safe on opening, `test_deps`, `Store::memory()` and `hide_routes`.
 
-**Not tested:** real TLS, `rattle-upload`, `rattle-email`, the scripts in `rattle-framework`, and several PostgreSQL connections in one store.
+The libraries were then built from this trial, and each has its own tests. **Not tested then:** real TLS, `rattle-upload` and `rattle-email`.

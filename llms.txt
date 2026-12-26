@@ -2,7 +2,18 @@
 
 > The map of a web and API framework for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. Two frameworks, rattle-web for pages and rattle-tiny-api for APIs, share one set of small libraries. An app takes only what it uses.
 
-This repo holds documents, not code to build with. To build something, start from a framework:
+## Start an app
+
+On x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`:
+
+```
+git clone https://github.com/jtrefry/rattle-framework
+python3 rattle-framework/scripts/app.py new my-app --web    # or --api, or both
+```
+
+Then read `my-app/AGENTS.md`. Add libraries only with the script in `my-app/libs/rattle-framework/scripts/app.py`: it fetches what they need and writes `MODULE.bazel`. Details: https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/start.md
+
+Each framework has its own rules:
 
 - Pages, sign-in, browser apps: https://raw.githubusercontent.com/jtrefry/rattle-web/main/llms.txt
 - JSON APIs: https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/llms.txt

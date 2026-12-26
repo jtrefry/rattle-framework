@@ -1,0 +1,29 @@
+{
+  "rattle": {
+    "repo": "anthropics/rattle",
+    "commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "compiler": "https://github.com/jtrefry/rattle-tiny-api/releases/download/rattle-3237c14/rattle",
+    "sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"
+  },
+  "libraries": {
+    "rattle-axum": "ca080c859f04a71f8679300d6105689c12cc0111",
+    "rattle-base": "f047b313463a0ef7be11643a4856b16702fc4c58",
+    "rattle-crypto": "d86ce146ec45eccf44c1b2dfda6bb67a035d1a3f",
+    "rattle-gzip": "4932b3b5f3857f603cbc8f6ad4809539464e4f52",
+    "rattle-html": "58e85b8786d08bfc8a9b69ee4725fdc9932edf16",
+    "rattle-http": "d49624954609e9a668f23069cb09950cac179e1b",
+    "rattle-jobs": "1e3f8724ce8781a8f2b33d247e4f6c63898905d0",
+    "rattle-json": "ab7fb3fbcd331b2bd3a30626d734636e5113f364",
+    "rattle-passkey": "115514e676a8eb7767e582bdb0a566e1d3f4cc92",
+    "rattle-postgres": "90492b87034bca41b31cbade01cf482bbb0ceb57",
+    "rattle-rate-limit": "4952e04b0669c34f2566d103f509771ca8e7b739",
+    "rattle-session": "3cf8d7f5f99fd9aaec1bb8d1134fcb9e22c13d8a",
+    "rattle-store": "253619bb57485e3869f47211319938ee18ade7b2",
+    "rattle-store-files": "eea628b44651569bad48ab6dbe777ffdee7573e0",
+    "rattle-store-postgres": "f54306ede98183671e8878a5d3bd8cfa536f01bc",
+    "rattle-tiny-api": "bd0a8e20b0c89bffc67727db96e459ceadd70f54",
+    "rattle-typescript": "fab0a9f95eb20fe119ab25ddd16ce82c5d354206",
+    "rattle-web": "4e8a8a544ac1985ee491c4c0efdc12bb9848818c",
+    "rattle-websocket": "5afb595b1912fbecd5ff0c88cf215378b54cd8f8"
+  }
+}

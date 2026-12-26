@@ -16,20 +16,30 @@
 </p>
 
 <p align="center">
-  <a href="#start-here">Start here</a> · <a href="docs/features.md">What you can use today</a> · <a href="docs/dependencies.md">The map</a> · <a href="docs/goals.md">The goals</a> · <a href="docs/plan.md">The plan</a> · <a href="llms.txt">For AI agents</a>
+  <a href="docs/start.md">Start an app</a> · <a href="docs/features.md">What you can use today</a> · <a href="docs/dependencies.md">The map</a> · <a href="docs/goals.md">The goals</a> · <a href="docs/plan.md">The plan</a> · <a href="llms.txt">For AI agents</a>
 </p>
 
 AI writes code quickly, and forgets things: a check on who is calling, an index that is out of range, a record saved by halves. This family of frameworks and libraries leaves less to memory. A route that nobody guards does not compile, and neither does a handler that could panic.
 
-This repo holds no code to build with. It is where the family is explained.
+This repo explains the family, and has the script that starts an app.
 
 ## Start here
 
-| You are building | Start with |
-|---|---|
-| A website or a web app | [rattle-web](https://github.com/jtrefry/rattle-web): pages, forms, sign-in, assets |
-| A JSON API | [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api): API keys, OpenAPI, records |
-| Both in one server | Both. They share the same libraries |
+On x86-64 Linux, with `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`:
+
+```sh
+git clone https://github.com/jtrefry/rattle-framework
+python3 rattle-framework/scripts/app.py new my-app --web
+cd my-app && bazel test //...
+```
+
+[Start an app](docs/start.md) says what that makes, and how to add sign-in, records and the rest.
+
+| You are building | Say | It is on |
+|---|---|---|
+| A website or a web app | `--web` | [rattle-web](https://github.com/jtrefry/rattle-web): pages, forms, assets, islands |
+| A JSON API | `--api` | [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api): API keys, OpenAPI, settings |
+| Both in one server | `--web --api` | Both. They share the same libraries |
 
 Neither framework sits under the other, so an API does not carry what only pages need.
 
@@ -62,7 +72,7 @@ flowchart TB
 
 Each library has one job, so an app carries only what it uses: one that sends email has no PostgreSQL in it. [The whole map](docs/dependencies.md) has every library, what it is built on, and which ones to add for your app.
 
-This is the design that the repos are moving to. Some of the libraries are planned, and [what you can use today](docs/features.md) says which.
+[What you can use today](docs/features.md) says which few are still planned.
 
 ## The goals, in short
 
@@ -87,8 +97,9 @@ This is the design that the repos are moving to. Some of the libraries are plann
 Paste this into Claude Code, Cursor, or any coding agent:
 
 ```
-Read https://raw.githubusercontent.com/jtrefry/rattle-framework/main/llms.txt and help me
-choose what to start from. Tell me which parts work today and which are only planned.
+Build me [your idea] with Rattle, on this x86-64 Linux machine. Read
+https://raw.githubusercontent.com/jtrefry/rattle-framework/main/llms.txt first, and start
+the app with its script. Tell me if I ask for something that is only planned.
 ```
 
 ## Read this before you ship
