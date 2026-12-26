@@ -1,0 +1,102 @@
+//! Pages for people and an API for programs, in one server.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::io;
+use std::path::Path as FilePath;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use axum::{HttpError, Json, Path, State};
+use json::{FromJson, Schema, ToJson, Value};
+use store::{Folder, Store};
+use store_files::Files;
+use tiny_api::{setting, ApiKey, Config, HasKeys, Keys};
+use web::{Html, Page, Site};
+
+#[derive(Clone)]
+struct App {
+    config: Arc<Config>,
+    store: Arc<Store<Files>>,
+}
+
+impl Site for App {}
+
+impl HasKeys for App {
+    fn keys(&self) -> &Keys {
+        &self.config.keys
+    }
+}
+
+web::routes! { App {
+    /// The notes, for people
+    GET "/" public => home,
+    /// The notes, for programs
+    GET "/api/notes" => notes,
+    /// Write a note
+    PUT "/api/notes/{id}" => save,
+    /// What this API can do
+    GET "/api/openapi.json" => document,
+    /// Whether the process answers
+    GET "/health" public => tiny_api::health,
+} }
+
+#[derive(FromJson, ToJson, Schema)]
+struct Note {
+    /// Plain text.
+    text: String,
+}
+
+/// The first 100 notes, with their ids.
+fn all(app: &App) -> io::Result<Vec<(String, Note)>> {
+    app.store.list(&Folder::root().folder("notes")?, "", 100)
+}
+
+fn home(State(app): State<App>) -> Result<Page, HttpError> {
+    let notes = all(&app)?;
+    let mut page = Html::new();
+    page.doctype().element("html", &[("lang", "en")], |html| {
+        html.element("head", &[], |head| {
+            head.void("meta", &[("name", "viewport"), ("content", "width=device-width")]);
+            head.element_text("title", &[], "APP_NAME");
+        });
+        html.element("body", &[], |body| {
+            body.element_text("h1", &[], "Notes");
+            body.element("ul", &[], |list| {
+                for (_, note) in notes.iter() {
+                    list.element_text("li", &[], &note.text);
+                }
+            });
+        });
+    });
+    Ok(Page(page))
+}
+
+fn notes(_: ApiKey, State(app): State<App>) -> Result<Json<Vec<(String, Note)>>, HttpError> {
+    Ok(Json(all(&app)?))
+}
+
+fn save(_: ApiKey, State(app): State<App>, Path(id): Path<String>, Json(note): Json<Note>) -> Result<Json<Note>, HttpError> {
+    let key = Folder::root().folder("notes")?.key(&id)?;
+    app.store.change(|change| change.put(&key, &note))?;
+    Ok(Json(note))
+}
+
+fn document(_: ApiKey) -> Json<Value> {
+    Json(tiny_api::openapi(&axum::api::<App>(), "APP_NAME", "0.1.0"))
+}
+
+fn start() -> io::Result<()> {
+    let config = Arc::new(Config::from_env()?);
+    let files = Files::open(FilePath::new(&setting("DATA_DIR", "data")))?;
+    let (address, serve) = (config.address(), config.serve());
+    axum::run(App { config, store: Arc::new(Store::new(files)) }, address, serve)
+}
+
+fn main() -> ExitCode {
+    axum::exit(start())
+}
+
+#[cfg(test)]
+mod tests;

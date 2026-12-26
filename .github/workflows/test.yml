@@ -18,9 +18,55 @@ jobs:
       - name: Check the graph
         run: python3 scripts/check_test.py && python3 scripts/check.py
 
+      - name: Test the app script
+        run: python3 scripts/app_test.py
+
+      - name: Check that each library asks for what the graph says
+        run: python3 scripts/fits.py --tested
+
       - name: Test the check of pinned libraries
         run: python3 scripts/pins_test.py
 
       - name: Check that we put no copyright notice of our own on anything
         run: |
           if git grep -nIiE 'copyright.*james [t]refry'; then exit 1; fi
+
+  # An empty machine each time: make an app as docs/start.md says, then build and test it.
+  app:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: --web
+            add: session passkey typescript websocket rate-limit
+          - kind: --api
+            add: store-postgres jobs rate-limit
+          - kind: --web --api
+            add: ""
+    steps:
+      - name: Check out rattle-framework
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Bazelisk
+        env:
+          BAZELISK_SHA256: fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+          echo "${BAZELISK_SHA256}  $HOME/bin/bazel" | sha256sum -c
+          chmod +x "$HOME/bin/bazel"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Make an app
+        run: python3 scripts/app.py new ../my-app ${{ matrix.kind }}
+
+      - name: Add libraries
+        if: matrix.add
+        run: cd ../my-app && python3 libs/rattle-framework/scripts/app.py add ${{ matrix.add }}
+
+      - name: Check it, build it, and test it
+        run: |
+          cd ../my-app
+          python3 libs/rattle-framework/scripts/app.py check
+          bazel test //... --test_output=errors

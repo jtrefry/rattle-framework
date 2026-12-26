@@ -1,0 +1,37 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the app
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Bazelisk
+        env:
+          BAZELISK_SHA256: fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+          echo "${BAZELISK_SHA256}  $HOME/bin/bazel" | sha256sum -c
+          chmod +x "$HOME/bin/bazel"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch the libraries and the compiler
+        run: |
+          git submodule update --init --depth 1 libs/rattle-framework
+          APP_SCRIPT setup
+
+      - name: Check that everything fits
+        run: APP_SCRIPT check
+
+      - name: Test
+        run: bazel test //... --test_output=errors

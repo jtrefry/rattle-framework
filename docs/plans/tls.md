@@ -1,8 +1,10 @@
 # Waiting for TLS
 
-Rattle has no TLS, so nothing here can open an `https://` connection. These features are designed so that they fit later. They are not built yet, and should not be until TLS arrives.
+TLS is the encryption behind `https://`. Rattle does not support it yet, so an app cannot connect to any address that starts with `https://`. Most online services require that.
 
-| Feature | The library it would be | What it is built on |
+This page lists the features that need TLS, and which library each one will be in. We decided on this now so that they will fit in later without changing existing apps. We will not build them until Rattle supports TLS, because we could not test them.
+
+| Feature | Library | Depends on |
 |---|---|---|
 | Call `https://` addresses | `rattle-http`, through its `Transport` trait | |
 | Sign in with another service | `rattle-oauth` | `axum-core`, `rattle-crypto` |

@@ -1,23 +1,27 @@
 # Agent notes
 
-These are the rules for every framework and library repo. Each repo's own `AGENTS.md` adds what is special to it.
+These are the rules for every framework and library repo. Each repo also has its own `AGENTS.md`, with rules that apply only there.
 
-- **Read [docs/goals.md](docs/goals.md) and [docs/dependencies.md](docs/dependencies.md) before you change anything,** in any of the repos. If a change works against a goal or does not fit the graph, stop and raise it. The graph changes here first, and then the code.
-- Look in [docs/features.md](docs/features.md) before you write something new. It may exist.
-- Put a change in the library whose job it is. Never add something that only one app needs.
+- **Read [docs/goals.md](docs/goals.md) and [docs/dependencies.md](docs/dependencies.md) before you change anything,** in any of the repos. If your change conflicts with a goal or with the map of dependencies, stop and ask first. A change to the map is made in this repo before the code changes. [docs/design.md](docs/design.md) explains the reasons for the main decisions.
+- Look in [docs/features.md](docs/features.md) before you write something new. It may already exist.
+- Put each change in the library that is responsible for it. Never add something that only one app needs.
 - Keep each library small. Do not add a dependency that is not in `graph.json`.
-- Every change needs tests. Libraries that only tests use go in `test_deps`.
-- Keep the libraries proved. Never remove `#![never_panics]`, and never use `proved = False` outside tests.
-- Do not put a copyright notice on our own files. Start a file with `SPDX-License-Identifier: MIT`. Keep every notice of an outside project whose work is used, and add one when you use more.
-- Do not build what needs TLS. Write it down in [docs/plans/tls.md](docs/plans/tls.md).
-- Work on a branch, and open a pull request. Publish only what is merged, from `main`.
+- Every change needs tests. If only the tests need a library, list it in `test_deps`.
+- Every library is proven never to panic. Never remove `#![never_panics]`, and never use `proved = False` outside tests.
+- Do not put a copyright notice on our own files. Start a file with `SPDX-License-Identifier: MIT`. If we use code from another project, keep its notice, and add one if it is missing.
+- Do not build features that need TLS. Describe them in [docs/plans/tls.md](docs/plans/tls.md).
+- Work on a branch, and open a pull request. Publish only from `main`, after the pull request is merged.
 - Mermaid diagrams, in every repo: leave the theme unset. Use `fill:none`, stroke only, and no label `color`, so that they are readable in light and dark. End each one with `classDef box fill:none,stroke:#64748b,stroke-width:1.5px` and a `class` line that names every box.
+- **Write documentation that a person understands at first reading.** Start with the design, then say why it is built that way, then explain it as simply as you can. Details and reference tables come last. Use the words that developers already use, say who does what, and give a real example. Do not write "An unsafe choice needs a call with its own name, so that a search finds every one." Write "If you turn a protection off, you call a function whose name says so, such as `Html::trusted`. You can search the code for those names when you review it."
 - Say only what is true of `main`. If something is planned, say that it is planned.
 
 ## This repo
 
-- It holds the goals, the graph, the features, the plan, and these rules. Other repos link here and do not repeat them.
-- Change `graph.json` and `docs/dependencies.md` together. `python3 scripts/check.py` says if they differ, and if a diagram does not follow the style.
-- `python3 scripts/pins.py update FOLDER` moves the libraries that a repo's CI is pinned to, all together. Every repo runs `pins.py check` first in its CI, through `.github/actions/pins`. Go from the bottom of the graph up, and open a pull request only when the ones below it are merged.
+- It has the goals, the design, the map of dependencies, the list of features, the plan, and these rules. Other repos link here instead of repeating them.
+- Change `graph.json` and `docs/dependencies.md` together. `python3 scripts/check.py` checks that they agree, and that every diagram follows the style.
+- Each repo's CI uses one fixed commit of every library. `python3 scripts/pins.py update FOLDER` moves all of them to the newest commits. When a change affects several repos, start with the lowest library in the map, and wait until its pull request is merged before you open the next one.
 - Diagrams here run from top to bottom: `flowchart TB`. Keep each one small enough to read on a phone.
 - When a library is ready, or something moves, update `docs/features.md` and the plan in the same pull request.
+- `scripts/app.py` creates apps and manages their libraries. `scripts/app_test.py` tests it with small test repos. CI also creates, builds and tests a real app of each kind.
+- `versions.json` lists the versions of the libraries that apps get. After changes in the libraries are merged, run `python3 scripts/versions.py update`. Merge that only if CI has built all three kinds of app.
+- `scripts/fits.py FOLDER...` checks that a library depends on exactly what the map says. Run it before a pull request in a library.

@@ -1,0 +1,18 @@
+use axum::http::{HeaderMap, Method, Request, Uri, Version};
+
+use crate::App;
+
+fn get(path: &str) -> (u16, String) {
+    let request = Request::new(Method::Get, Uri::parse(path).unwrap(), Version::Http11, HeaderMap::new(), Vec::new());
+    let response = axum::call(&App {}, &request);
+    (response.status().as_u16(), String::from_utf8(response.body().to_vec()).unwrap())
+}
+
+#[test]
+fn the_front_page_greets_and_escapes() {
+    let (status, page) = get("/");
+    assert_eq!(status, 200);
+    assert!(page.contains("<h1>Hello, world!</h1>"), "{page}");
+    assert!(get("/?name=%3Cb%3E").1.contains("<h1>Hello, &lt;b&gt;!</h1>"));
+    assert_eq!(get("/missing").0, 404);
+}

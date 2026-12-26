@@ -1,8 +1,19 @@
 # Rattle Framework
 
-> The map of a web and API framework for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. Two frameworks, rattle-web for pages and rattle-tiny-api for APIs, share one set of small libraries. An app takes only what it uses.
+> Web and API frameworks for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. rattle-web is for websites and rattle-tiny-api is for JSON APIs. Both use the same small libraries, and an app includes only the ones it needs.
 
-This repo holds documents, not code to build with. To build something, start from a framework:
+## Start an app
+
+On x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`:
+
+```
+git clone https://github.com/jtrefry/rattle-framework
+python3 rattle-framework/scripts/app.py new my-app --web    # or --api, or both
+```
+
+Then read `my-app/AGENTS.md`. Add libraries only with the script in `my-app/libs/rattle-framework/scripts/app.py`: it fetches what they need and writes `MODULE.bazel`. Details: https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/start.md
+
+Each framework has its own rules:
 
 - Pages, sign-in, browser apps: https://raw.githubusercontent.com/jtrefry/rattle-web/main/llms.txt
 - JSON APIs: https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/llms.txt
@@ -15,8 +26,9 @@ This repo holds documents, not code to build with. To build something, start fro
 ## Before you change a library
 
 - [Goals](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/goals.md): read this first, for a change in any of the repos
-- [Dependencies](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/dependencies.md): what may be built on what, and the rules
-- [Plan](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plan.md): the designs, and the order of work up to 1.0
+- [Dependencies](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/dependencies.md): which library may depend on which, and the rules
+- [Plan](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plan.md): what is done and what is left before 1.0
+- [Design](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/design.md): the main decisions, and the reasons for them
 - [Rules for agents](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/AGENTS.md)
 
 ## Optional

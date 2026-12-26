@@ -1,0 +1,53 @@
+//! A JSON API.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::io;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use axum::Json;
+use json::{Schema, ToJson};
+use tiny_api::{routes, run, Api, ApiKey, Config};
+
+#[derive(Clone)]
+struct App {
+    config: Arc<Config>,
+}
+
+impl Api for App {
+    const TITLE: &'static str = "APP_NAME";
+    const VERSION: &'static str = "0.1.0";
+
+    fn config(&self) -> &Config {
+        &self.config
+    }
+}
+
+routes! { App {
+    /// Say hello to whoever is calling
+    GET "/hello" => hello,
+} }
+
+#[derive(ToJson, Schema)]
+struct Greeting {
+    /// What to show.
+    text: String,
+}
+
+fn hello(ApiKey(me): ApiKey) -> Json<Greeting> {
+    Json(Greeting { text: format!("Hello, {me}!") })
+}
+
+fn start() -> io::Result<()> {
+    let config = Arc::new(Config::from_env()?);
+    run(App { config })
+}
+
+fn main() -> ExitCode {
+    axum::exit(start())
+}
+
+#[cfg(test)]
+mod tests;

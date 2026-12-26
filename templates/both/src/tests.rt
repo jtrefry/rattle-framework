@@ -1,0 +1,48 @@
+use std::sync::Arc;
+
+use axum::http::{HeaderMap, Method, Request, Uri, Version};
+use store::Store;
+use tiny_api::{Config, Keys};
+
+use crate::App;
+
+const KEY: &str = "0123456789abcdef";
+
+fn app() -> App {
+    let mut config = Config::new();
+    config.keys = Keys::parse(&format!("ana:{KEY}")).unwrap();
+    App { config: Arc::new(config), store: Arc::new(Store::memory()) }
+}
+
+fn ask(app: &App, method: Method, path: &str, key: Option<&str>, body: &str) -> (u16, String) {
+    let mut headers = HeaderMap::new();
+    headers.insert("Content-Type", "application/json").unwrap();
+    if let Some(key) = key {
+        headers.insert("Authorization", format!("Bearer {key}")).unwrap();
+    }
+    let request = Request::new(method, Uri::parse(path).unwrap(), Version::Http11, headers, body.as_bytes().to_vec());
+    let response = axum::call(app, &request);
+    (response.status().as_u16(), String::from_utf8(response.body().to_vec()).unwrap())
+}
+
+#[test]
+fn a_program_writes_and_a_person_reads() {
+    let app = app();
+    let note = r#"{"text":"<b>hi</b>"}"#;
+    assert_eq!(ask(&app, Method::Put, "/api/notes/first", None, note).0, 401);
+    assert_eq!(ask(&app, Method::Put, "/api/notes/first", Some(KEY), note), (200, note.to_string()));
+    let (status, page) = ask(&app, Method::Get, "/", None, "");
+    assert_eq!(status, 200);
+    assert!(page.contains("<li>&lt;b&gt;hi&lt;/b&gt;</li>"), "{page}");
+    assert_eq!(ask(&app, Method::Get, "/api/notes", Some(KEY), "").1, format!(r#"[["first",{note}]]"#));
+    assert_eq!(ask(&app, Method::Get, "/api/notes", None, "").0, 401);
+    assert_eq!(ask(&app, Method::Get, "/health", None, "").0, 200);
+}
+
+#[test]
+fn the_document_says_who_may_call_what() {
+    let app = app();
+    assert_eq!(ask(&app, Method::Get, "/api/openapi.json", None, "").0, 401);
+    let (_, document) = ask(&app, Method::Get, "/api/openapi.json", Some(KEY), "");
+    assert!(document.contains(r#""securitySchemes":{"bearer""#), "{document}");
+}

@@ -1,0 +1,59 @@
+//! A website.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::env;
+use std::process::ExitCode;
+
+use axum::{FromForm, Query, ServeConfig};
+use web::{Html, Page, Site};
+
+#[derive(Clone)]
+struct App {}
+
+impl Site for App {}
+
+web::routes! { App {
+    /// The front page
+    GET "/" public => home,
+} }
+
+#[derive(FromForm)]
+struct Visitor {
+    name: Option<String>,
+}
+
+/// What every page has around it.
+fn layout(title: &str, content: &Html) -> Page {
+    let mut page = Html::new();
+    page.doctype().element("html", &[("lang", "en")], |html| {
+        html.element("head", &[], |head| {
+            head.void("meta", &[("name", "viewport"), ("content", "width=device-width")]);
+            head.element_text("title", &[], title);
+        });
+        html.element("body", &[], |body| {
+            body.append(content);
+        });
+    });
+    Page(page)
+}
+
+fn home(Query(visitor): Query<Visitor>) -> Page {
+    let name = visitor.name.unwrap_or_else(|| "world".to_string());
+    let mut content = Html::new();
+    content.element_text("h1", &[], &format!("Hello, {name}!"));
+    content.element("form", &[], |form| {
+        form.void("input", &[("name", "name"), ("aria-label", "Your name")]);
+        form.element_text("button", &[], "Greet me");
+    });
+    layout("APP_NAME", &content)
+}
+
+fn main() -> ExitCode {
+    let port = env::var("PORT").ok().and_then(|text| text.parse::<u16>().ok()).unwrap_or(3000);
+    axum::exit(axum::run(App {}, ([127, 0, 0, 1], port).into(), ServeConfig::new()))
+}
+
+#[cfg(test)]
+mod tests;

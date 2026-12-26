@@ -1,39 +1,77 @@
 # The goals
 
-`rattle-web`, `rattle-tiny-api` and every library under them are built toward these goals. Read them before you change anything in any of the repos. If a change works against one, stop and raise it first.
+## The design
 
-## 1. Secure first
+There are two frameworks: [rattle-web](https://github.com/jtrefry/rattle-web) for websites and [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. Both are built from the same set of small libraries. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs.
 
-The safe way is the easy way. An unsafe choice needs a call with its own name, so that a search finds every one. What the compiler can check, it checks: a route that nobody guards does not build.
+## Why it is built this way
+
+AI agents now write a lot of code, and they write it faster than people can review it. Most of it is fine. The problems are usually small things that were forgotten: a route that never checks who is calling, text that is not escaped, an index that is out of range.
+
+People miss those things in review too. So these frameworks let the compiler find them. [Rattle](https://github.com/anthropics/rattle) can prove that a program never crashes from a coding mistake, and the frameworks use its type system to make sure that every route checks its caller.
+
+Small libraries support the same idea. The less code an app contains, the less there is to review, to attack, and to go wrong.
+
+The seven goals below follow from this. Please read them before you change any of these repos. If your change conflicts with a goal, stop and ask first.
+
+## 1. Security first
+
+**Why:** a protection that you have to remember will be forgotten sooner or later.
+
+**What it means:** apps are secure by default.
+
+- Every route requires the caller to sign in or send an API key, unless you mark the route `public`. If you forget, the app does not compile.
+- Text is escaped when it is added to a page, so a visitor cannot inject HTML or scripts.
+- If a page on another website tries to change something in your app, the request is refused.
+
+Sometimes there is a good reason to turn a protection off. The function or setting that does it has a name that makes the risk obvious. For example, `Html::trusted` adds HTML without escaping it, and `allow_cleartext` lets a database password be sent unencrypted. When you review an app, search the code for those names to find the places that need a closer look.
 
 ## 2. Small libraries, each with one job
 
-This keeps apps secure, small and efficient. An app that sends email must not carry a PostgreSQL client. So each database, each provider and each kind of storage is a library of its own, and an app takes only what it uses.
+**Why:** an app that sends email should not also contain a PostgreSQL client. Unused code makes a program bigger, slower to build, and easier to attack.
 
-Fast comes from the same place. Do work once, when the app is built or when it starts, and not on every request. Copy little.
+**What it means:** every database, every outside service and every kind of storage has its own library. When you add a feature, put it in the library that already does that job. If there isn't one, consider creating a new library.
 
-The same goes for a new feature: put it in the library whose job it is. If there is none, ask whether it needs a new one.
+Apps should also run fast. Do expensive work once, when the app is built or when it starts, instead of on every request.
 
-## 3. Two frameworks, one set of libraries
+## 3. Two frameworks that share the same libraries
 
-`rattle-web` is for pages. `rattle-tiny-api` is for APIs. An app uses either, or both in one server. Neither sits under the other, so an API does not carry what only pages need.
+**Why:** an API does not need the code that builds web pages, and a website does not need OpenAPI. But both need the same server, the same JSON code and the same security.
+
+**What it means:** neither framework depends on the other. Use either one, or both in the same server. Anything they both need goes into a shared library.
 
 ## 4. Everything a typical app needs
 
-Sign-in, sessions, records, jobs, email, uploads, live updates: each in the library where it belongs. [Rattle Trail](https://github.com/jtrefry/rattle-trail) is the showcase, not the yardstick. A feature is not left out, or taken out, because the game does not use it.
+**Why:** if a common feature is missing, every app has to write its own version, and each version can have its own bugs.
 
-## 5. AI first, and plain for people
+**What it means:** sign-in, sessions, data storage, background jobs, email, file uploads and live updates each have a library here, or will have one. [Rattle Trail](https://github.com/jtrefry/rattle-trail), a multiplayer game, shows what the frameworks can do, but it does not decide what belongs in them. A feature that many apps need belongs here even if the game never uses it.
 
-One way to do each thing. Types wherever data comes in or goes out. Errors that say what to fix. Standard [SOLID](https://en.wikipedia.org/wiki/SOLID) design, which helps an AI agent as much as a person.
+## 5. Built for AI agents, and easy for people to read
 
-## 6. All of it testable, and proved never to panic
+**Why:** agents will write most of the code that uses these libraries, but people still have to read it and trust it.
 
-Every library can be tested without a network, a database or a clock that somebody must wait for. The compiler proves that no library can panic, with no exceptions outside tests.
+**What it means:** the same things help both.
 
-## 7. Nothing that needs TLS is built yet
+- There is one clear way to do each thing.
+- Data has a type wherever it enters or leaves the app.
+- Error messages explain how to fix the problem.
+- The code follows standard [SOLID](https://en.wikipedia.org/wiki/SOLID) design principles.
+- The documentation explains the design first, then the reasons, then the details, in plain language.
 
-Rattle has no TLS. What needs it is [designed and written down](plans/tls.md), so that it fits when TLS arrives, and is not built before.
+## 6. Easy to test, and proven never to panic
+
+**Why:** a panic is what Rattle calls a crash caused by a mistake in the code, such as reading past the end of a list. In a server, one panic can take the whole app down.
+
+**What it means:** the compiler proves that no library here can panic. Only test code is exempt. You can also test every library without a network, without a real database, and without waiting for a timer.
+
+The proof does not cover everything. A program can still run out of memory, and a proof that code cannot panic does not show that it does the right thing. That is what the tests are for.
+
+## 7. Features that need TLS wait until Rattle supports it
+
+**Why:** Rattle does not support TLS yet, so an app cannot make `https://` requests. That rules out sending email through an online provider, for example, or taking card payments.
+
+**What it means:** we have [written down how those features will work](plans/tls.md), so that they will fit in later. We are not building them yet.
 
 ---
 
-How the libraries fit together is in [dependencies.md](dependencies.md). What happens next is in [plan.md](plan.md).
+Next: [how the libraries fit together](dependencies.md), and [the plan](plan.md) for what comes next.
