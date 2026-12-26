@@ -11,7 +11,7 @@
     "rattle-crypto": "d86ce146ec45eccf44c1b2dfda6bb67a035d1a3f",
     "rattle-gzip": "4932b3b5f3857f603cbc8f6ad4809539464e4f52",
     "rattle-html": "58e85b8786d08bfc8a9b69ee4725fdc9932edf16",
-    "rattle-http": "d49624954609e9a668f23069cb09950cac179e1b",
+    "rattle-http": "f9262eba91baecdd5adcbc53d101ec3714897628",
     "rattle-jobs": "1e3f8724ce8781a8f2b33d247e4f6c63898905d0",
     "rattle-json": "ab7fb3fbcd331b2bd3a30626d734636e5113f364",
     "rattle-passkey": "115514e676a8eb7767e582bdb0a566e1d3f4cc92",
@@ -23,7 +23,7 @@
     "rattle-store-postgres": "f54306ede98183671e8878a5d3bd8cfa536f01bc",
     "rattle-tiny-api": "bd0a8e20b0c89bffc67727db96e459ceadd70f54",
     "rattle-typescript": "fab0a9f95eb20fe119ab25ddd16ce82c5d354206",
-    "rattle-web": "4e8a8a544ac1985ee491c4c0efdc12bb9848818c",
+    "rattle-web": "44e76085df52c06a0d72c7eda85e0a75f94a99de",
     "rattle-websocket": "5afb595b1912fbecd5ff0c88cf215378b54cd8f8"
   }
 }
