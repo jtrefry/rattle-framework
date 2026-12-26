@@ -18,5 +18,6 @@ These are the rules for every framework and library repo. Each repo's own `AGENT
 
 - It holds the goals, the graph, the features, the plan, and these rules. Other repos link here and do not repeat them.
 - Change `graph.json` and `docs/dependencies.md` together. `python3 scripts/check.py` says if they differ, and if a diagram does not follow the style.
+- `python3 scripts/pins.py update FOLDER` moves the libraries that a repo's CI is pinned to, all together. Every repo runs `pins.py check` first in its CI, through `.github/actions/pins`. Go from the bottom of the graph up, and open a pull request only when the ones below it are merged.
 - Diagrams here run from top to bottom: `flowchart TB`. Keep each one small enough to read on a phone.
 - When a library is ready, or something moves, update `docs/features.md` and the plan in the same pull request.

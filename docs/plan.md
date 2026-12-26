@@ -130,7 +130,7 @@ From the bottom of the graph up. In each step, all repos keep passing their test
 
 | Step | What | Done when |
 |---|---|---|
-| 1 | **`rattle-framework`:** the goals, the graph for people (Mermaid, top to bottom), the feature table, `docs/plans` with what waits for TLS, the agent rules, the graph as a list with its check. Create the other 13 repos with a README. Still to do: compare each repo's `BUILD.bazel` with the graph, and move `pins.py` here from tiny-api | A wrong dependency fails CI |
+| 1 | **`rattle-framework`:** the goals, the graph for people (Mermaid, top to bottom), the feature table, `docs/plans` with what waits for TLS, the agent rules, the graph as a list with its check. Create the other 13 repos with a README. Still to do: compare each repo's `BUILD.bazel` with the graph | A wrong dependency fails CI |
 | 2 | **Every existing repo:** one sentence and a link to the goals and the graph, first in `AGENTS.md` and near the top of the README. `libraries.md` in tiny-api, and "Build a feature only when an app needs it" in `rattle-web`, give way to the link. Copyright notices of our own go, and those of outside projects stay | No repo repeats the goals or the graph, and CI finds no notice of our own |
 | 3 | **`rattle-base`, `rattle-html`.** `http`, `axum` and `postgres` use base. `http` still offers the same names, so nothing breaks | All old tests pass unchanged |
 | 4 | **`axum-core`** with the openings described above, `Transport`, and the compiler check for paths | An add-on in another repo builds with full proofs |
