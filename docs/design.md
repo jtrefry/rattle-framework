@@ -134,6 +134,8 @@ This cannot cover work outside the store. If a worker sends an email and then cr
 
 **How it works:** [versions.json](../versions.json) lists the versions that were tested together. Our CI creates a new app of each kind with them, then builds and tests it. `app.py update` moves your app to the newest tested set.
 
+The list stays current by itself. Once a day, a job looks for libraries with newer commits, tests them together in the same way, and opens a pull request. A person merges it, so nothing new reaches an app without somebody's approval.
+
 If you work on the libraries themselves, clone them next to each other in one folder instead.
 
 ## Every name starts with rattle-framework
