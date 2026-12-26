@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Each kind of mistake that check.py looks for is found."""
+
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from check import problems
+
+ROOT = Path(__file__).resolve().parent.parent
+GRAPH = json.loads((ROOT / "graph.json").read_text())
+PAGE = (ROOT / "docs/dependencies.md").read_text()
+
+
+class Check(unittest.TestCase):
+    def found(self, words, group=None, name=None, needs=None, page=PAGE):
+        graph = copy.deepcopy(GRAPH)
+        if group:
+            graph[group][name] = needs
+        self.assertIn(words, "\n".join(problems(graph, page)))
+
+    def test_the_repo_is_right(self):
+        self.assertEqual(problems(GRAPH, PAGE), [])
+
+    def test_an_add_on_may_not_need_the_server(self):
+        self.found("use axum-core", "add-ons", "rattle-upload", ["rattle-axum"])
+
+    def test_a_framework_may_not_need_storage(self):
+        self.found("must not need rattle-store", "frameworks", "rattle-web", ["rattle-axum", "rattle-store"])
+
+    def test_no_circles(self):
+        self.found("goes in a circle", "foundation", "rattle-base", ["rattle-http"])
+
+    def test_no_unknown_names(self):
+        self.found("rattle-nothing, which is not", "foundation", "rattle-base", ["rattle-nothing"])
+
+    def test_the_list_must_agree(self):
+        self.found("rattle-gzip: graph.json has", page=PAGE.replace("[rattle-gzip](", "[rattle-zip]("))
+
+    def test_the_diagrams_must_agree(self):
+        self.found("a diagram has rattle-email --> rattle-gzip", page=PAGE.replace("rattle-email --> rattle-html", "rattle-email --> rattle-gzip"))
+
+    def test_no_sideways_diagrams(self):
+        self.found("runs sideways", page=PAGE.replace("flowchart TD", "flowchart LR", 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

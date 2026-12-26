@@ -1,0 +1,36 @@
+{
+  "frameworks": {
+    "rattle-web": ["rattle-axum", "rattle-html", "rattle-gzip", "rattle-crypto"],
+    "rattle-tiny-api": ["rattle-axum", "rattle-crypto"]
+  },
+  "server": {
+    "rattle-axum": ["axum-core"]
+  },
+  "add-ons": {
+    "rattle-session": ["axum-core", "rattle-crypto"],
+    "rattle-websocket": ["axum-core", "rattle-gzip"],
+    "rattle-typescript": ["axum-core"],
+    "rattle-rate-limit": ["axum-core"],
+    "rattle-upload": ["axum-core"]
+  },
+  "core": {
+    "axum-core": ["rattle-http", "rattle-json", "rattle-base"]
+  },
+  "standalone": {
+    "rattle-jobs": ["rattle-store", "rattle-json", "rattle-base"],
+    "rattle-store-files": ["rattle-store", "rattle-json", "rattle-base"],
+    "rattle-store-postgres": ["rattle-store", "rattle-postgres", "rattle-base"],
+    "rattle-store": ["rattle-json", "rattle-base"],
+    "rattle-postgres": ["rattle-crypto", "rattle-base"],
+    "rattle-passkey": ["rattle-json", "rattle-crypto", "rattle-base"],
+    "rattle-email": ["rattle-html", "rattle-base"]
+  },
+  "foundation": {
+    "rattle-http": ["rattle-base"],
+    "rattle-base": [],
+    "rattle-json": [],
+    "rattle-crypto": [],
+    "rattle-gzip": [],
+    "rattle-html": []
+  }
+}

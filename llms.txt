@@ -1,0 +1,25 @@
+# Rattle Framework
+
+> The map of a web and API framework for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. Two frameworks, rattle-web for pages and rattle-tiny-api for APIs, share one set of small libraries. An app takes only what it uses.
+
+This repo holds documents, not code to build with. To build something, start from a framework:
+
+- Pages, sign-in, browser apps: https://raw.githubusercontent.com/jtrefry/rattle-web/main/llms.txt
+- JSON APIs: https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/llms.txt
+
+## Before you build an app
+
+- [Features](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/features.md): what works today, in which library, and what is planned. Look here before you write something yourself. Do not tell the user that a planned library can be used.
+- [Dependencies](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/dependencies.md): which libraries to add for which app
+
+## Before you change a library
+
+- [Goals](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/goals.md): read this first, for a change in any of the repos
+- [Dependencies](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/dependencies.md): what may be built on what, and the rules
+- [Plan](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plan.md): the designs, and the order of work up to 1.0
+- [Rules for agents](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/AGENTS.md)
+
+## Optional
+
+- [Waiting for TLS](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plans/tls.md): features that cannot be built yet
+- [Rattle Trail](https://github.com/jtrefry/rattle-trail): a multiplayer game built with both frameworks

@@ -1,0 +1,21 @@
+# Agent notes
+
+These are the rules for every framework and library repo. Each repo's own `AGENTS.md` adds what is special to it.
+
+- **Read [docs/goals.md](docs/goals.md) and [docs/dependencies.md](docs/dependencies.md) before you change anything,** in any of the repos. If a change works against a goal or does not fit the graph, stop and raise it. The graph changes here first, and then the code.
+- Look in [docs/features.md](docs/features.md) before you write something new. It may exist.
+- Put a change in the library whose job it is. Never add something that only one app needs.
+- Keep each library small. Do not add a dependency that is not in `graph.json`.
+- Every change needs tests. Libraries that only tests use go in `test_deps`.
+- Keep the libraries proved. Never remove `#![never_panics]`, and never use `proved = False` outside tests.
+- Do not put a copyright notice on our own files. Start a file with `SPDX-License-Identifier: MIT`. Keep every notice of an outside project whose work is used, and add one when you use more.
+- Do not build what needs TLS. Write it down in [docs/plans/tls.md](docs/plans/tls.md).
+- Work on a branch, and open a pull request. Publish only what is merged, from `main`.
+- Say only what is true of `main`. If something is planned, say that it is planned.
+
+## This repo
+
+- It holds the goals, the graph, the features, the plan, and these rules. Other repos link here and do not repeat them.
+- Change `graph.json` and `docs/dependencies.md` together. `python3 scripts/check.py` says if they differ.
+- Mermaid diagrams run from top to bottom: `flowchart TD`. Keep each one small enough to read on a phone. Leave the theme unset, so that they work in light and dark.
+- When a library is ready, or something moves, update `docs/features.md` and the plan in the same pull request.
