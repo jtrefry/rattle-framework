@@ -5,7 +5,7 @@ APP_NAME is built with [rattle-framework](https://github.com/jtrefry/rattle-fram
 - **Read APP_GUIDES first.** They have the rules and the names to use. Each library's `README.md` in `libs/` has a program that works.
 - After cloning, or if something in `libs/` is missing: `git submodule update --init libs/rattle-framework`, then `APP_SCRIPT setup`.
 - If a build stops before it compiles anything, run `APP_SCRIPT check`. It says what is wrong, and what fixes it.
-- To add a feature, look in `libs/rattle-framework/docs/features.md` first. If there is a library for it, run `APP_SCRIPT add NAME`. Do not write your own version of what is there. A feature with no library under "Today" is planned: tell the user so.
+- To add a feature, look in `libs/rattle-framework/docs/features.md` first. If there is a library for it, run `APP_SCRIPT add NAME`. Do not write your own version of what is there. A row marked **Planned** has no code yet: tell the user so.
 - Never edit a file in `libs/`. A change to a library belongs in its own repo. `APP_SCRIPT update` moves all of them to the newest set that was tested together.
 - Never remove `#![never_panics]`, and never use `proved = False` outside a `rattle_test`. When the build refuses something, fix the code.
 - List every route that you mark `public`, and say why, when you tell the user what you did.
