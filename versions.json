@@ -9,7 +9,7 @@
     "rattle-axum": "948eda8f075dd318a7584457993080688c2b0d62",
     "rattle-base": "aeb541aad1ff49881800fd9932f4d63071e20672",
     "rattle-crypto": "f8e21f8554a0ccced5ab5e33e6e3e8567eadf27a",
-    "rattle-email": "ba02b91cf0a367ec848565e792ce8667168aa23f",
+    "rattle-email": "b6ce7fc0fbccc1565918a0cc7174b59c507f246b",
     "rattle-gzip": "aa0c98c42a9fc707e399798351022758b49da0a7",
     "rattle-html": "554690c01a370d5b5cfe63a9324a81e91237922f",
     "rattle-http": "532e6cb24c9c896d3c33467940581ec91c0a45de",
@@ -22,10 +22,10 @@
     "rattle-store": "78d2a79107f35405f0fe94cb7e0372e02712e311",
     "rattle-store-files": "3f6edb4065708cf9351b4198ab844cf54e096b3b",
     "rattle-store-postgres": "acb47a16aa80e431b3956e9f0b4efebb0e235110",
-    "rattle-tiny-api": "49d1a7714a92f1f1b8233f2e04468f4450d439df",
+    "rattle-tiny-api": "89689069cf99e550a18db57fdf9d7d8bac5d79d2",
     "rattle-typescript": "3225c252bd0bcbddd53a0348514dca9dda86b524",
     "rattle-upload": "811b66cfcc8d7278907e4600283f5cfdfe533071",
-    "rattle-web": "9cde199200676756a6dba5b99d861eef8249f26a",
+    "rattle-web": "01cbed92ca5f8b226d3a4f5d5c5387f88e4528b2",
     "rattle-websocket": "a8cf1be3594c328d3d9f03fd5321f07d6db8430c"
   }
 }
