@@ -1,19 +1,29 @@
 # APP_NAME
 
-A website in [Rattle](https://github.com/anthropics/rattle), built with [rattle-framework](https://github.com/jtrefry/rattle-framework).
+A website, written in [Rattle](https://github.com/anthropics/rattle) and built with [rattle-framework](https://github.com/jtrefry/rattle-framework).
+
+## How it works
+
+The server builds each page as HTML and sends it to the browser. All routes are in one table in `src/main.rt`, with one function for each.
+
+The compiler proves that the code cannot crash from a coding mistake, and that every route either checks its caller or is marked `public`.
 
 ## Run it
 
-On x86-64 Linux, with `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`:
+You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`.
 
 ```sh
 bazel test //...          # the first build takes 10 minutes or more
 bazel run //:APP_TARGET     # then open http://localhost:3000
 ```
 
-`PORT` changes the port. The server listens on this machine only. For others to reach it, put something in front of it that speaks HTTPS, such as Caddy.
+Set `PORT` to use another port.
 
-## After a clone
+The server accepts connections only from the same machine. To make it public, put a proxy that provides HTTPS in front of it, such as Caddy.
+
+## After you clone this repo
+
+The libraries are git submodules, which git does not download by default. This downloads them:
 
 ```sh
 git submodule update --init libs/rattle-framework
@@ -22,4 +32,10 @@ APP_SCRIPT setup
 
 ## Change it
 
-`src/main.rt` is the whole site. To add sign-in, records or live updates, see `libs/rattle-framework/docs/features.md`, and `APP_SCRIPT add NAME`. [AGENTS.md](AGENTS.md) has the rules for AI agents.
+Start with `src/main.rt`. To add a feature, look for it in `libs/rattle-framework/docs/features.md` first. If there is a library for it, add it like this:
+
+```sh
+APP_SCRIPT add NAME
+```
+
+[AGENTS.md](AGENTS.md) has the rules for AI agents.

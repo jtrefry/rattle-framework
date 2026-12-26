@@ -12,6 +12,7 @@ These are the rules for every framework and library repo. Each repo's own `AGENT
 - Do not build what needs TLS. Write it down in [docs/plans/tls.md](docs/plans/tls.md).
 - Work on a branch, and open a pull request. Publish only what is merged, from `main`.
 - Mermaid diagrams, in every repo: leave the theme unset. Use `fill:none`, stroke only, and no label `color`, so that they are readable in light and dark. End each one with `classDef box fill:none,stroke:#64748b,stroke-width:1.5px` and a `class` line that names every box.
+- **Write documentation that a person understands at first reading.** Start with the design, then say why it is built that way, then explain it as simply as you can. Details and reference tables come last. Use the words that developers already use, say who does what, and give a real example. Do not write "An unsafe choice needs a call with its own name, so that a search finds every one." Write "If you turn a protection off, you call a function whose name says so, such as `Html::trusted`. You can search the code for those names when you review it."
 - Say only what is true of `main`. If something is planned, say that it is planned.
 
 ## This repo

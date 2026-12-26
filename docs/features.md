@@ -1,47 +1,49 @@
-# What you can use, and where it is
+# What you can use today
 
-Look here before you write something yourself. In an app that [app.py](start.md) made, `app.py add NAME` brings a library in, with all that it needs.
+This page lists every feature and the library that provides it. Look here before you write something yourself.
 
-A row with **Planned** has no code yet. Do not tell anybody that it can be used.
+To add a library, run `app.py add` with its name in your app's folder, for example `app.py add session`. [Start an app](start.md) explains the script.
+
+Features marked **Planned** do not exist yet.
 
 | You need | Use |
 |---|---|
 | **Pages** | |
-| Server-rendered HTML, escaped as it is built | `Html` in [rattle-html](https://github.com/jtrefry/rattle-html). `rattle-web` has it too, and `Page` sends it |
-| Pages sent in parts | `HtmlStream` in [rattle-web](https://github.com/jtrefry/rattle-web) |
-| CSS, images and scripts, with long caching | `Assets` in rattle-web |
-| Links and forms without a full page load | `rattle.js` in rattle-web |
-| Interactive parts in a page | `page.island` in rattle-web |
+| HTML that is escaped automatically | `Html` in [rattle-html](https://github.com/jtrefry/rattle-html). It is already part of `rattle-web` |
+| Sending a page in parts, so that the first part shows sooner | `HtmlStream` in [rattle-web](https://github.com/jtrefry/rattle-web) |
+| CSS, images and scripts, cached by the browser | `Assets` in rattle-web |
+| Links and forms that update part of the page, without reloading it | `rattle.js` in rattle-web |
+| Interactive parts that need JavaScript | `page.island` in rattle-web |
 | Security headers | On by default in rattle-web |
-| A typed client for the browser | [rattle-typescript](https://github.com/jtrefry/rattle-typescript), from your routes and types |
+| A TypeScript client for your own routes | [rattle-typescript](https://github.com/jtrefry/rattle-typescript), generated from your routes |
 | **APIs** | |
-| JSON in and out, checked against your types | `Json<T>` in [rattle-axum](https://github.com/jtrefry/rattle-axum), over [rattle-json](https://github.com/jtrefry/rattle-json) |
-| API keys, and whose key it is | `ApiKey` in [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api). A site on rattle-web can use it for a few routes too |
-| OpenAPI from your types | rattle-tiny-api, at `/openapi.json` for whoever has a key |
+| Reading and writing JSON, checked against your types | `Json<T>` in [rattle-axum](https://github.com/jtrefry/rattle-axum), which uses [rattle-json](https://github.com/jtrefry/rattle-json) |
+| API keys, each with a name, so your code knows who is calling | `ApiKey` in [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api). A website can use it too, for routes that other programs call |
+| OpenAPI documentation, generated from your types | rattle-tiny-api, at `/openapi.json`. It requires a key |
 | Health and readiness checks | rattle-tiny-api, at `/health` and `/ready` |
 | Settings from the environment | `Config` and `setting` in rattle-tiny-api |
-| Calls to another JSON API, over plain HTTP | `Remote` in rattle-axum |
+| Calling another JSON API, over `http://` only | `Remote` in rattle-axum |
 | **People** | |
-| Who is signed in | `Sessions` and `SignedIn` in [rattle-session](https://github.com/jtrefry/rattle-session) |
+| Knowing who is signed in | `Sessions` and `SignedIn` in [rattle-session](https://github.com/jtrefry/rattle-session) |
 | Sign-in with a passkey | [rattle-passkey](https://github.com/jtrefry/rattle-passkey) |
 | Sign-in with another service | **Planned.** [Waits for TLS](plans/tls.md) |
 | **Requests** | |
 | Paths, queries, forms, cookies | `Path`, `Query`, `Form`, `Cookies` in rattle-axum |
-| Requests from other sites refused | On by default in both frameworks |
-| A check before every request | A list in front of the routes: `routes! { App, [limit] { ... } }` |
+| Blocking requests from other websites (CSRF protection) | On by default in both frameworks |
+| Running a check before every request | Put it in the list in front of your routes: `routes! { App, [limit] { ... } }` |
 | A limit on how often somebody may call | [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) |
 | Live messages | [rattle-websocket](https://github.com/jtrefry/rattle-websocket) |
-| Files sent by a form | **Planned:** [rattle-upload](https://github.com/jtrefry/rattle-upload) |
+| File uploads | **Planned:** [rattle-upload](https://github.com/jtrefry/rattle-upload) |
 | **Records and jobs** | |
-| Records, and changes to several at once or none | [rattle-store](https://github.com/jtrefry/rattle-store), with one of the next two |
-| Records in files | [rattle-store-files](https://github.com/jtrefry/rattle-store-files) |
-| Records in PostgreSQL | [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres) |
-| Any SQL | [rattle-postgres](https://github.com/jtrefry/rattle-postgres) |
-| Work to do later | [rattle-jobs](https://github.com/jtrefry/rattle-jobs) |
-| **Messages and money** | |
+| Saving data, with several changes saved together or not at all | [rattle-store](https://github.com/jtrefry/rattle-store), together with one of the next two |
+| Keeping the data in files | [rattle-store-files](https://github.com/jtrefry/rattle-store-files) |
+| Keeping the data in PostgreSQL | [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres) |
+| Your own SQL queries in PostgreSQL | [rattle-postgres](https://github.com/jtrefry/rattle-postgres) |
+| Background jobs | [rattle-jobs](https://github.com/jtrefry/rattle-jobs) |
+| **Email, files and payments** | |
 | Email | **Planned:** [rattle-email](https://github.com/jtrefry/rattle-email). Sending through a provider [waits for TLS](plans/tls.md) |
 | Files in cloud storage, payments | **Planned.** [Waits for TLS](plans/tls.md) |
-| **Parts** | |
-| Hashes, HMAC, signatures | [rattle-crypto](https://github.com/jtrefry/rattle-crypto) |
-| gzip | [rattle-gzip](https://github.com/jtrefry/rattle-gzip) |
-| Locks, threads, time, random bytes that cannot panic | [rattle-base](https://github.com/jtrefry/rattle-base). rattle-axum has them too |
+| **Building blocks** | |
+| Hashes, HMAC and signatures | [rattle-crypto](https://github.com/jtrefry/rattle-crypto) |
+| gzip compression | [rattle-gzip](https://github.com/jtrefry/rattle-gzip) |
+| Locks, threads, clocks and random bytes, in versions that cannot panic | [rattle-base](https://github.com/jtrefry/rattle-base). They are also part of rattle-axum |

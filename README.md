@@ -19,9 +19,21 @@
   <a href="docs/start.md">Start an app</a> · <a href="docs/features.md">What you can use today</a> · <a href="docs/dependencies.md">The map</a> · <a href="docs/goals.md">The goals</a> · <a href="docs/plan.md">The plan</a> · <a href="llms.txt">For AI agents</a>
 </p>
 
-AI writes code quickly, and forgets things: a check on who is calling, an index that is out of range, a record saved by halves. This family of frameworks and libraries leaves less to memory. A route that nobody guards does not compile, and neither does a handler that could panic.
+## The design
 
-This repo explains the family, and has the script that starts an app.
+There are two frameworks: [rattle-web](https://github.com/jtrefry/rattle-web) for websites and [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. Both are built from the same small libraries. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs.
+
+Everything is written in [Rattle](https://github.com/anthropics/rattle), Anthropic's research language. It looks like Rust, and its compiler can prove things about your code.
+
+## Why it is built this way
+
+AI agents write code faster than people can review it, and they make the same small mistakes that people do: a route that never checks who is calling, text that is not escaped, an index that is out of range.
+
+These frameworks let the compiler find those mistakes. If a route does not check who is calling, the app does not compile. If a handler could crash on unexpected input, the app does not compile either. The agent reads the error, fixes the code, and tries again before you ever see it.
+
+The libraries are small for a similar reason. The less code your app contains, the less there is to review, to attack, and to go wrong.
+
+This repo is the best place to start. It explains how everything fits together, and it has a script that creates a new app for you.
 
 ## Start here
 
@@ -33,19 +45,19 @@ python3 rattle-framework/scripts/app.py new my-app --web
 cd my-app && bazel test //...
 ```
 
-[Start an app](docs/start.md) says what that makes, and how to add sign-in, records and the rest.
+This creates a small app that already works, with tests. [Start an app](docs/start.md) explains what is in it and how to add features such as sign-in and data storage.
 
-| You are building | Say | It is on |
+| You are building | Option | Framework |
 |---|---|---|
 | A website or a web app | `--web` | [rattle-web](https://github.com/jtrefry/rattle-web): pages, forms, assets, islands |
 | A JSON API | `--api` | [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api): API keys, OpenAPI, settings |
-| Both in one server | `--web --api` | Both. They share the same libraries |
+| Both in one server | `--web --api` | Both together |
 
-Neither framework sits under the other, so an API does not carry what only pages need.
+The two frameworks share the same libraries, but neither depends on the other. An API does not include code that only websites need.
 
 ## The map
 
-An app starts from a framework and adds what it needs. Everything below comes along.
+Your app uses a framework and any extra libraries you choose. The libraries that those depend on are included automatically.
 
 ```mermaid
 flowchart TB
@@ -70,21 +82,21 @@ flowchart TB
     class app,frameworks,addons,records,server,core,foundation box
 ```
 
-Each library has one job, so an app carries only what it uses: one that sends email has no PostgreSQL in it. [The whole map](docs/dependencies.md) has every library, what it is built on, and which ones to add for your app.
+Each library does one job, so your app includes only what it uses. For example, an app that sends email does not contain a PostgreSQL client. [The full map](docs/dependencies.md) lists every library, what it depends on, and which ones to choose for your app.
 
-[What you can use today](docs/features.md) says which few are still planned.
+[What you can use today](docs/features.md) lists every feature, and marks the few that are still planned.
 
 ## The goals, in short
 
-1. **Secure first.** The safe way is the easy way.
-2. **Small libraries, each with one job.** Apps stay secure, small and fast.
-3. **Two frameworks, one set of libraries.** Pages, APIs, or both.
-4. **Everything a typical app needs,** each part where it belongs.
-5. **AI first, and plain for people.**
-6. **All of it testable,** and proved never to panic.
-7. **Nothing that needs TLS is built yet,** since Rattle has none.
+1. **Security first.** Apps are secure by default.
+2. **Small libraries, each with one job.** Apps include only what they use, so they stay small and fast.
+3. **Two frameworks that share the same libraries.** Build websites, APIs, or both.
+4. **Everything a typical app needs,** from sign-in to background jobs.
+5. **Built for AI agents, and easy for people to read.**
+6. **Easy to test, and proven never to panic,** which is Rattle's word for a crash caused by a coding mistake.
+7. **Features that need TLS wait** until Rattle supports it.
 
-[The goals](docs/goals.md) say why, and are what every change is held to.
+[The goals](docs/goals.md) explain each one. Every change to these repos should follow them.
 
 ## See it in a live game
 
