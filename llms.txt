@@ -1,6 +1,6 @@
 # Rattle Framework
 
-> Web and API frameworks for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. rattle-web is for websites and rattle-tiny-api is for JSON APIs. Both use the same small libraries, and an app includes only the ones it needs.
+> Web and API frameworks for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. rattle-framework-web is for websites and rattle-framework-api is for JSON APIs. Both use the same small libraries, and an app includes only the ones it needs.
 
 ## Start an app
 
@@ -15,8 +15,8 @@ Then read `my-app/AGENTS.md`. Add libraries only with the script in `my-app/libs
 
 Each framework has its own rules:
 
-- Pages, sign-in, browser apps: https://raw.githubusercontent.com/jtrefry/rattle-web/main/llms.txt
-- JSON APIs: https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/llms.txt
+- Pages, sign-in, browser apps: https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/llms.txt
+- JSON APIs: https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/llms.txt
 
 ## Before you build an app
 

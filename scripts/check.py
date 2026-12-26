@@ -34,8 +34,8 @@ def problems(groups, page):
 
     for name, needs in graph.items():
         found += [f"{name} needs {other}, which is not in graph.json" for other in needs if other not in graph]
-        if "rattle-axum" in needs and name not in groups["frameworks"]:
-            found.append(f"{name} needs rattle-axum: use axum-core")
+        if "rattle-framework-axum" in needs and name not in groups["frameworks"]:
+            found.append(f"{name} needs rattle-framework-axum: use axum-core")
         if name in groups["frameworks"]:
             allowed = {**groups["server"], **groups["foundation"]}
             found += [f"{name} is a framework, and must not need {other}" for other in needs if other not in allowed]
@@ -60,7 +60,9 @@ def problems(groups, page):
     arrows = 0
     for diagram in re.findall(r"```mermaid\n(.*?)```", page, re.S):
         found += style(diagram)
-        names = dict(re.findall(r'^\s*(\w+)\["([\w-]+)', diagram, re.M))
+        # The boxes have the short names, such as `json`.
+        boxes = dict(re.findall(r'^\s*(\w+)\["([\w-]+)', diagram, re.M))
+        names = {box: name if name in graph else f"rattle-framework-{name}" for box, name in boxes.items()}
         for start, end in re.findall(r"^\s*(\w+) --> (\w+)$", diagram, re.M):
             name, other = names.get(start), names.get(end)
             if name in graph and other not in graph[name]:

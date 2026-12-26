@@ -6,13 +6,13 @@ This page lists the features that need TLS, and which library each one will be i
 
 | Feature | Library | Depends on |
 |---|---|---|
-| Call `https://` addresses | `rattle-http`, through its `Transport` trait | |
-| Sign in with another service | `rattle-oauth` | `axum-core`, `rattle-crypto` |
-| Send email through a provider | `rattle-email-NAME`, one for each | `rattle-http`, `rattle-json` |
-| Keep files in cloud storage | `rattle-files-NAME`, one for each | `rattle-http`, `rattle-json` |
-| Take payments | `rattle-payments-NAME`, one for each | `rattle-http`, `rattle-json` |
-| A database over a network you do not trust | `rattle-postgres` | |
+| Call `https://` addresses | `rattle-framework-http`, through its `Transport` trait | |
+| Sign in with another service | `rattle-oauth` | `axum-core`, `rattle-framework-crypto` |
+| Send email through a provider | `rattle-framework-email-NAME`, one for each | `rattle-framework-http`, `rattle-framework-json` |
+| Keep files in cloud storage | `rattle-files-NAME`, one for each | `rattle-framework-http`, `rattle-framework-json` |
+| Take payments | `rattle-payments-NAME`, one for each | `rattle-framework-http`, `rattle-framework-json` |
+| A database over a network you do not trust | `rattle-framework-postgres` | |
 
 **Until then:** an app gets HTTPS from a proxy in front of it, such as Caddy or Cloud Run. Keep the database on the same machine or a private network.
 
-**How it will fit:** all of these use the client in `rattle-http`. TLS plugs in at one place, a trait named `Transport`, which stands for any kind of connection. A trial with a stand-in that changes every byte worked for the client. It does not show that a real TLS library will fit, and the server side has not been tried.
+**How it will fit:** all of these use the client in `rattle-framework-http`. TLS plugs in at one place, a trait named `Transport`, which stands for any kind of connection. A trial with a stand-in that changes every byte worked for the client. It does not show that a real TLS library will fit, and the server side has not been tried.

@@ -12,7 +12,7 @@ use axum::{HttpError, Json, Path, State};
 use json::{FromJson, Schema, ToJson, Value};
 use store::{Folder, Store};
 use store_files::Files;
-use tiny_api::{setting, ApiKey, Config, HasKeys, Keys};
+use api::{setting, ApiKey, Config, HasKeys, Keys};
 use web::{Html, Page, Site};
 
 #[derive(Clone)]
@@ -39,7 +39,7 @@ web::routes! { App {
     /// What this API can do
     GET "/api/openapi.json" => document,
     /// Whether the process answers
-    GET "/health" public => tiny_api::health,
+    GET "/health" public => api::health,
 } }
 
 #[derive(FromJson, ToJson, Schema)]
@@ -84,7 +84,7 @@ fn save(_: ApiKey, State(app): State<App>, Path(id): Path<String>, Json(note): J
 }
 
 fn document(_: ApiKey) -> Json<Value> {
-    Json(tiny_api::openapi(&axum::api::<App>(), "APP_NAME", "0.1.0"))
+    Json(api::openapi(&axum::api::<App>(), "APP_NAME", "0.1.0"))
 }
 
 fn start() -> io::Result<()> {

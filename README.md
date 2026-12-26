@@ -21,7 +21,7 @@
 
 ## The design
 
-There are two frameworks: [rattle-web](https://github.com/jtrefry/rattle-web) for websites and [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. Both are built from the same small libraries. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs.
+There are two frameworks: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites and [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. Both are built from the same small libraries. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs.
 
 Everything is written in [Rattle](https://github.com/anthropics/rattle), Anthropic's research language. It looks like Rust, and its compiler can prove things about your code.
 
@@ -49,8 +49,8 @@ This creates a small app that already works, with tests. [Start an app](docs/sta
 
 | You are building | Option | Framework |
 |---|---|---|
-| A website or a web app | `--web` | [rattle-web](https://github.com/jtrefry/rattle-web): pages, forms, images and scripts |
-| A JSON API | `--api` | [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api): API keys, documentation, settings |
+| A website or a web app | `--web` | [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web): pages, forms, images and scripts |
+| A JSON API | `--api` | [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api): API keys, documentation, settings |
 | Both in one server | `--web --api` | Both together |
 
 The two frameworks share the same libraries, but neither depends on the other. An API does not include code that only websites need.
@@ -62,10 +62,10 @@ Your app uses a framework and any extra libraries you choose. The libraries that
 ```mermaid
 flowchart TB
     app["Your app"]
-    frameworks["Frameworks<br/>rattle-web, rattle-tiny-api"]
+    frameworks["Frameworks<br/>web, api"]
     addons["Add-ons you pick<br/>sign-in, live updates, uploads"]
     records["Records and jobs you pick<br/>in files or PostgreSQL"]
-    server["Server<br/>rattle-axum"]
+    server["Server<br/>axum"]
     core["Core<br/>requests, responses, callers"]
     foundation["Foundation<br/>HTTP, JSON, HTML, crypto, gzip"]
 
@@ -102,7 +102,7 @@ Each library does one job, so your app includes only what it uses. For example, 
 
 [![A hiker on a forest path at a coiled golden rattlesnake, with a red ring that shows how far it can bite.](https://raw.githubusercontent.com/jtrefry/rattle-trail/main/docs/images/trail.jpg)](https://rattletrail.com)
 
-**[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and [its code](https://github.com/jtrefry/rattle-trail) is open. Its pages are built with rattle-web, and its data is stored through an API that is built with rattle-tiny-api.
+**[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and [its code](https://github.com/jtrefry/rattle-trail) is open. Its pages are built with rattle-framework-web, and its data is stored through an API that is built with rattle-framework-api.
 
 ## Let an AI agent build it
 

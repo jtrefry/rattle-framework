@@ -24,7 +24,7 @@ from app import repos, versions, with_needs
 def problems(name, folder):
     """Where the build files of the repo `name` and the graph differ."""
     module = (folder / "MODULE.bazel").read_text()
-    entries = re.findall(r'^bazel_dep\(name = "(rattle_\w+)"([^)]*)\)', module, re.M)
+    entries = re.findall(r'^bazel_dep\(name = "(rattle_framework_\w+)"([^)]*)\)', module, re.M)
     listed = {entry.replace("_", "-") for entry, more in entries if "dev_dependency" not in more}
     only_tests = {entry.replace("_", "-") for entry, more in entries if "dev_dependency" in more}
     needed = set(with_needs([name])) - {name}
@@ -37,7 +37,7 @@ def problems(name, folder):
         shared = dict(re.findall(r"^(\w+) = \[(.*?)^\]", text, re.M | re.S))
         for rule in re.findall(r"^rattle_library\((.*?)^\)", text, re.M | re.S):
             deps = re.search(r"^    deps = (?:(\w+)|\[(.*?)\])", rule, re.M | re.S)
-            built |= set(re.findall(r'"@(rattle_\w+)//', (shared.get(deps[1], "") if deps[1] else deps[2]) if deps else ""))
+            built |= set(re.findall(r'"@(rattle_framework_\w+)//', (shared.get(deps[1], "") if deps[1] else deps[2]) if deps else ""))
     uses = {one.replace("_", "-") for one in built} - {name}
     found += [f"{name}: BUILD.bazel uses {extra}, which graph.json does not have" for extra in sorted(uses - needed)]
     found += [f"{name}: graph.json has {extra}, which BUILD.bazel does not use" for extra in sorted(repos()[name] - uses)]
@@ -73,7 +73,8 @@ def main():
 def report(folders):
     found = []
     for folder in folders:
-        found += problems(re.search(r'^module\(name = "(\w+)"', (folder / "MODULE.bazel").read_text(), re.M)[1].replace("_", "-"), folder)
+        named = re.search(r'^module\(name = "(rattle_framework_\w+)"', (folder / "MODULE.bazel").read_text(), re.M)
+        found += problems(named[1].replace("_", "-"), folder) if named else [f"{folder.name}: the module's name must start with rattle_framework_"]
     if found:
         sys.exit("\n".join(found))
     print("the build files ask for what graph.json says")

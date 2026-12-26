@@ -25,7 +25,7 @@ curl -X PUT localhost:8080/api/notes/first -H "Authorization: Bearer $KEY" \
   -H 'Content-Type: application/json' -d '{"text":"Hello"}'
 ```
 
-You can change [the settings](https://github.com/jtrefry/rattle-tiny-api/blob/main/docs/reference.md#settings) with environment variables.
+You can change [the settings](https://github.com/jtrefry/rattle-framework-api/blob/main/docs/reference.md#settings) with environment variables.
 
 The server accepts connections only from the same machine. To make it public, put a proxy that provides HTTPS in front of it, such as Caddy.
 

@@ -11,6 +11,7 @@ This page explains the main design decisions in the frameworks and libraries. Ea
 - [Data is saved completely or not at all](#data-is-saved-completely-or-not-at-all)
 - [Jobs are saved with the data](#jobs-are-saved-with-the-data)
 - [An app gets its libraries as git submodules](#an-app-gets-its-libraries-as-git-submodules)
+- [Every name starts with rattle-framework](#every-name-starts-with-rattle-framework)
 
 ## Every route knows its caller
 
@@ -31,7 +32,7 @@ fn count(ApiKey(who): ApiKey, Path(id): Path<String>) -> Result<Json<Count>, Htt
 
 **Why:** if unknown routes answered `404` and real ones answered `401`, a stranger could find out which routes exist by trying names.
 
-**How it works:** `tiny_api::routes!` checks the key first. If it is not valid, it calls `call.hide_routes()`, and every route that is not public then answers `401`. The list of routes at `/openapi.json` needs a key for the same reason. Websites do not do this, because their visitors expect a normal "not found" page.
+**How it works:** `api::routes!` checks the key first. If it is not valid, it calls `call.hide_routes()`, and every route that is not public then answers `401`. The list of routes at `/openapi.json` needs a key for the same reason. Websites do not do this, because their visitors expect a normal "not found" page.
 
 ## Checks run before the routes
 
@@ -57,25 +58,25 @@ routes! { App, [axum::refuse_cross_site, rate_limit::limit] { ... } }
 
 ## Add-ons do not depend on the server
 
-**The design:** the server code is in two libraries. `rattle-axum` runs the server. `axum-core` has the basic types: requests, responses, callers and errors. Add-ons such as sessions and WebSockets use only `axum-core`.
+**The design:** the server code is in two libraries. `rattle-framework-axum` runs the server. `axum-core` has the basic types: requests, responses, callers and errors. Add-ons such as sessions and WebSockets use only `axum-core`.
 
 **Why:** add-ons work with both frameworks, and you can test them without starting a server.
 
 **How it works:** `axum-core` gives add-ons the few things that they need from a server:
 
 - WebSockets can take over a connection.
-- `rattle-typescript` and OpenAPI can read the list of routes.
-- `rattle-http` can talk over any kind of connection through a trait named `Transport`. When Rattle supports TLS, it will be added there.
+- `rattle-framework-typescript` and OpenAPI can read the list of routes.
+- `rattle-framework-http` can talk over any kind of connection through a trait named `Transport`. When Rattle supports TLS, it will be added there.
 
 Errors are handled in one place too. If storage fails, the details are written to the log. The visitor sees only a status: `400` for a name that is not allowed, `503` if the server is too busy, and `500` for anything else.
 
 ## HTML has its own library
 
-**The design:** `rattle-html` builds HTML and nothing else. In `rattle-web`, a handler returns `Page(html)`.
+**The design:** `rattle-framework-html` builds HTML and nothing else. In `rattle-framework-web`, a handler returns `Page(html)`.
 
 **Why:** emails need HTML too, and an app that sends email may not be a website.
 
-**How it works:** Rattle, like Rust, only lets the library that defines a type or a trait connect the two. `rattle-web` owns neither `Html` nor the trait for responses, so it wraps the HTML in a type of its own, `Page`. This matches `Json(value)`, which handlers already use for JSON.
+**How it works:** Rattle, like Rust, only lets the library that defines a type or a trait connect the two. `rattle-framework-web` owns neither `Html` nor the trait for responses, so it wraps the HTML in a type of its own, `Page`. This matches `Json(value)`, which handlers already use for JSON.
 
 ## Data is saved completely or not at all
 
@@ -134,3 +135,20 @@ This cannot cover work outside the store. If a worker sends an email and then cr
 **How it works:** [versions.json](../versions.json) lists the versions that were tested together. Our CI creates a new app of each kind with them, then builds and tests it. `app.py update` moves your app to the newest tested set.
 
 If you work on the libraries themselves, clone them next to each other in one folder instead.
+
+## Every name starts with rattle-framework
+
+**The design:** the names of all libraries start with `rattle-framework-`. The JSON library is the repo `rattle-framework-json`. For the build tool, Bazel, it is the module `rattle_framework_json`, with `_` between the words.
+
+**Why:** many people publish libraries for Rattle, and several of them have one named `rattle-json`. Because all of ours start with the same words, you can tell them apart from the others. Bazel needs this too: two modules with the same name cannot be used in one app or listed in one registry.
+
+**How it works:** you see the long names only when you look for a library and in build files, and `app.py` writes most of those for you. In commands and in your code the names stay short:
+
+| Where | Name |
+|---|---|
+| On GitHub, and in your app's `libs` folder | `rattle-framework-json` |
+| `app.py add` | `json` |
+| `BUILD.bazel` | `@rattle_framework_json//:json` |
+| Your code | `use json::FromJson;` |
+
+Until December 2026 the names were shorter, such as `rattle-json`, and `rattle-framework-api` was `rattle-tiny-api`. The old links still work. If your app has the old names, run `app.py update`. It changes `MODULE.bazel`, `libraries.bzl` and the `libs` folder. If your code says `tiny_api::`, change that to `api::`.

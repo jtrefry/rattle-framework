@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use axum::Json;
 use json::{Schema, ToJson};
-use tiny_api::{routes, run, Api, ApiKey, Config};
+use api::{routes, run, Api, ApiKey, Config};
 
 #[derive(Clone)]
 struct App {

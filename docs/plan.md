@@ -16,7 +16,7 @@ We started with the libraries at the bottom and worked up, because each library 
 |---|---|---|
 | 1 | Write down the goals and the map of all libraries, and check automatically that the code matches the map | Done |
 | 2 | Link every repo to those documents, instead of repeating them | Done |
-| 3 | Create `rattle-base` and `rattle-html` from code that several libraries shared | Done |
+| 3 | Create `rattle-framework-base` and `rattle-framework-html` from code that several libraries shared | Done |
 | 4 | Split `axum-core` from the server, so that add-ons do not depend on the server | Done |
 | 5 | Create the add-ons: sessions, passkeys, WebSockets, the TypeScript client and rate limits | Done |
 | 6 | Create the data storage libraries and background jobs | Done |

@@ -1,36 +1,36 @@
 {
   "frameworks": {
-    "rattle-web": ["rattle-axum", "rattle-html", "rattle-gzip", "rattle-crypto"],
-    "rattle-tiny-api": ["rattle-axum", "rattle-crypto"]
+    "rattle-framework-web": ["rattle-framework-axum", "rattle-framework-html", "rattle-framework-gzip", "rattle-framework-crypto"],
+    "rattle-framework-api": ["rattle-framework-axum", "rattle-framework-crypto"]
   },
   "server": {
-    "rattle-axum": ["axum-core"]
+    "rattle-framework-axum": ["axum-core"]
   },
   "add-ons": {
-    "rattle-session": ["axum-core", "rattle-crypto"],
-    "rattle-websocket": ["axum-core", "rattle-gzip"],
-    "rattle-typescript": ["axum-core"],
-    "rattle-rate-limit": ["axum-core"],
-    "rattle-upload": ["axum-core"]
+    "rattle-framework-session": ["axum-core", "rattle-framework-crypto"],
+    "rattle-framework-websocket": ["axum-core", "rattle-framework-gzip"],
+    "rattle-framework-typescript": ["axum-core"],
+    "rattle-framework-rate-limit": ["axum-core"],
+    "rattle-framework-upload": ["axum-core"]
   },
   "core": {
-    "axum-core": ["rattle-http", "rattle-json", "rattle-base"]
+    "axum-core": ["rattle-framework-http", "rattle-framework-json", "rattle-framework-base"]
   },
   "standalone": {
-    "rattle-jobs": ["rattle-store", "rattle-json", "rattle-base"],
-    "rattle-store-files": ["rattle-store", "rattle-json", "rattle-base"],
-    "rattle-store-postgres": ["rattle-store", "rattle-postgres", "rattle-base"],
-    "rattle-store": ["rattle-json", "rattle-base"],
-    "rattle-postgres": ["rattle-crypto", "rattle-base"],
-    "rattle-passkey": ["rattle-json", "rattle-crypto", "rattle-base"],
-    "rattle-email": ["rattle-html", "rattle-base"]
+    "rattle-framework-jobs": ["rattle-framework-store", "rattle-framework-json", "rattle-framework-base"],
+    "rattle-framework-store-files": ["rattle-framework-store", "rattle-framework-json", "rattle-framework-base"],
+    "rattle-framework-store-postgres": ["rattle-framework-store", "rattle-framework-postgres", "rattle-framework-base"],
+    "rattle-framework-store": ["rattle-framework-json", "rattle-framework-base"],
+    "rattle-framework-postgres": ["rattle-framework-crypto", "rattle-framework-base"],
+    "rattle-framework-passkey": ["rattle-framework-json", "rattle-framework-crypto", "rattle-framework-base"],
+    "rattle-framework-email": ["rattle-framework-html", "rattle-framework-base"]
   },
   "foundation": {
-    "rattle-http": ["rattle-base"],
-    "rattle-base": [],
-    "rattle-json": [],
-    "rattle-crypto": [],
-    "rattle-gzip": [],
-    "rattle-html": []
+    "rattle-framework-http": ["rattle-framework-base"],
+    "rattle-framework-base": [],
+    "rattle-framework-json": [],
+    "rattle-framework-crypto": [],
+    "rattle-framework-gzip": [],
+    "rattle-framework-html": []
   }
 }
