@@ -39,7 +39,7 @@ jobs:
       matrix:
         include:
           - kind: --web
-            add: session passkey typescript websocket rate-limit
+            add: session passkey typescript websocket rate-limit upload email
           - kind: --api
             add: store-postgres jobs rate-limit
           - kind: --web --api

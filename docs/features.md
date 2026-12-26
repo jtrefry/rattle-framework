@@ -33,7 +33,7 @@ Features marked **Planned** do not exist yet.
 | Running a check before every request | Put it in the list in front of your routes: `routes! { App, [limit] { ... } }` |
 | A limit on how often somebody may call | [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) |
 | Live messages | [rattle-websocket](https://github.com/jtrefry/rattle-websocket) |
-| File uploads | **Planned:** [rattle-upload](https://github.com/jtrefry/rattle-upload) |
+| File uploads | `Upload` in [rattle-upload](https://github.com/jtrefry/rattle-upload) |
 | **Records and jobs** | |
 | Saving data, with several changes saved together or not at all | [rattle-store](https://github.com/jtrefry/rattle-store), together with one of the next two |
 | Keeping the data in files | [rattle-store-files](https://github.com/jtrefry/rattle-store-files) |
@@ -41,8 +41,8 @@ Features marked **Planned** do not exist yet.
 | Your own SQL queries in PostgreSQL | [rattle-postgres](https://github.com/jtrefry/rattle-postgres) |
 | Background jobs | [rattle-jobs](https://github.com/jtrefry/rattle-jobs) |
 | **Email, files and payments** | |
-| Email | **Planned:** [rattle-email](https://github.com/jtrefry/rattle-email). Sending through a provider [waits for TLS](plans/tls.md) |
-| Files in cloud storage, payments | **Planned.** [Waits for TLS](plans/tls.md) |
+| Email, through a mail program such as Postfix | `Mail` and `Message` in [rattle-email](https://github.com/jtrefry/rattle-email). Connecting to an online email service directly has to [wait for TLS](plans/tls.md) |
+| Files in cloud storage, and payments | **Planned.** [Waits for TLS](plans/tls.md) |
 | **Building blocks** | |
 | Hashes, HMAC and signatures | [rattle-crypto](https://github.com/jtrefry/rattle-crypto) |
 | gzip compression | [rattle-gzip](https://github.com/jtrefry/rattle-gzip) |

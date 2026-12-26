@@ -70,6 +70,8 @@ class WholeApp(unittest.TestCase):
         os.environ.update(HOME=str(home), GIT_CONFIG_NOSYSTEM="1")
         os.environ.pop("XDG_CONFIG_HOME", None)
         versions = json.loads((ROOT / "versions.json").read_text())
+        # For the test of a library that has no code yet.
+        versions["libraries"].pop("rattle-email", None)
         for name in versions["libraries"]:
             versions["libraries"][name] = cls.repo(f"jtrefry/{name}", {"README.md": name})
         versions["rattle"]["commit"] = cls.repo("anthropics/rattle", {"rattle/.gitignore": "/build\n"})
