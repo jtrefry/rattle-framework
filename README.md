@@ -34,20 +34,26 @@ Neither framework sits under the other, so an API does not carry what only pages
 An app starts from a framework and adds what it needs. Everything below comes along.
 
 ```mermaid
-flowchart TD
-  app(["Your app"])
-  fw["Frameworks<br/>rattle-web, rattle-tiny-api"]
-  add["Add-ons you pick<br/>sign-in, live updates, uploads"]
-  rec["Records and jobs you pick<br/>in files or PostgreSQL"]
-  server["Server<br/>rattle-axum"]
-  core["Core<br/>what every add-on builds on"]
-  base["Foundation<br/>HTTP, JSON, HTML, crypto, gzip"]
-  app --> fw & add & rec
-  fw --> server
-  server --> core
-  add --> core
-  core --> base
-  rec --> base
+flowchart TB
+    app["Your app"]
+    frameworks["Frameworks<br/>rattle-web, rattle-tiny-api"]
+    addons["Add-ons you pick<br/>sign-in, live updates, uploads"]
+    records["Records and jobs you pick<br/>in files or PostgreSQL"]
+    server["Server<br/>rattle-axum"]
+    core["Core<br/>what every add-on builds on"]
+    foundation["Foundation<br/>HTTP, JSON, HTML, crypto, gzip"]
+
+    app --> frameworks
+    app --> addons
+    app --> records
+    frameworks --> server
+    server --> core
+    addons --> core
+    core --> foundation
+    records --> foundation
+
+    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
+    class app,frameworks,addons,records,server,core,foundation box
 ```
 
 Each library has one job, so an app carries only what it uses: one that sends email has no PostgreSQL in it. [The whole map](docs/dependencies.md) has every library, what it is built on, and which ones to add for your app.

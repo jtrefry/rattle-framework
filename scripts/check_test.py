@@ -40,10 +40,19 @@ class Check(unittest.TestCase):
         self.found("rattle-gzip: graph.json has", page=PAGE.replace("[rattle-gzip](", "[rattle-zip]("))
 
     def test_the_diagrams_must_agree(self):
-        self.found("a diagram has rattle-email --> rattle-gzip", page=PAGE.replace("rattle-email --> rattle-html", "rattle-email --> rattle-gzip"))
+        self.found("a diagram has rattle-email --> rattle-json", page=PAGE.replace("email --> html", "email --> json"))
 
     def test_no_sideways_diagrams(self):
-        self.found("runs sideways", page=PAGE.replace("flowchart TD", "flowchart LR", 1))
+        self.found("does not run from top to bottom", page=PAGE.replace("flowchart TB", "flowchart LR", 1))
+
+    def test_boxes_are_outlines(self):
+        self.found("needs this line", page=PAGE.replace("fill:none", "fill:#fff", 1))
+
+    def test_every_box_has_the_style(self):
+        self.found("must name every box", page=PAGE.replace("class app,", "class ", 1))
+
+    def test_no_label_colors(self):
+        self.found("a label color", page=PAGE.replace("stroke-width:1.5px", "stroke-width:1.5px,color:#fff", 1))
 
 
 if __name__ == "__main__":

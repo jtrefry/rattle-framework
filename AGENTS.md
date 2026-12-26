@@ -11,11 +11,12 @@ These are the rules for every framework and library repo. Each repo's own `AGENT
 - Do not put a copyright notice on our own files. Start a file with `SPDX-License-Identifier: MIT`. Keep every notice of an outside project whose work is used, and add one when you use more.
 - Do not build what needs TLS. Write it down in [docs/plans/tls.md](docs/plans/tls.md).
 - Work on a branch, and open a pull request. Publish only what is merged, from `main`.
+- Mermaid diagrams, in every repo: leave the theme unset. Use `fill:none`, stroke only, and no label `color`, so that they are readable in light and dark. End each one with `classDef box fill:none,stroke:#64748b,stroke-width:1.5px` and a `class` line that names every box.
 - Say only what is true of `main`. If something is planned, say that it is planned.
 
 ## This repo
 
 - It holds the goals, the graph, the features, the plan, and these rules. Other repos link here and do not repeat them.
-- Change `graph.json` and `docs/dependencies.md` together. `python3 scripts/check.py` says if they differ.
-- Mermaid diagrams run from top to bottom: `flowchart TD`. Keep each one small enough to read on a phone. Leave the theme unset, so that they work in light and dark.
+- Change `graph.json` and `docs/dependencies.md` together. `python3 scripts/check.py` says if they differ, and if a diagram does not follow the style.
+- Diagrams here run from top to bottom: `flowchart TB`. Keep each one small enough to read on a phone.
 - When a library is ready, or something moves, update `docs/features.md` and the plan in the same pull request.
