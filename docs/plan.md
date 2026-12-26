@@ -2,7 +2,7 @@
 
 ## Where we are
 
-Most of the work is done. The code has been split into small libraries, both frameworks use them, and a script creates new apps. What is left is moving our showcase game to the new libraries, adding file uploads, and testing everything together before version 1.0.
+Most of the work is done. The code has been split into small libraries, both frameworks use them, and a script creates new apps. What is left is moving our showcase game to the new libraries, and testing everything together before version 1.0.
 
 [What you can use today](features.md) lists what works. [The design](design.md) explains the decisions behind it.
 
@@ -23,7 +23,7 @@ We started with the libraries at the bottom and worked up, because each library 
 | 7 | Reduce both frameworks to what only they need | Done |
 | 8 | Write the script that creates an app and manages its libraries | Done |
 | 9 | Move [Rattle Trail](https://github.com/jtrefry/rattle-trail) to the new libraries | Next |
-| 10 | Add email and file uploads | In progress |
+| 10 | Add email and file uploads | Done |
 | 11 | Release version 1.0 | |
 
 ## When is 1.0 ready?
@@ -49,4 +49,4 @@ Before we changed the real libraries, we built the whole design once as an exper
 | Do git submodules work for this? | Yes |
 | Do many small libraries slow down the build? | Not much. After a change in one library, it takes about 8 seconds to check that library and 9 more to rebuild the app. The first build takes several minutes |
 
-TLS, file uploads and email were not part of the experiment.
+File uploads and email were not part of the experiment. They were built and tested later. TLS has not been tested.

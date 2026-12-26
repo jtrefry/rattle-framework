@@ -49,6 +49,7 @@ An arrow means "depends on". All arrows point down: a library never depends on a
 | Pages with passkey sign-in | `rattle-web`, `rattle-session`, `rattle-passkey`, and a store |
 | Pages and an API in one server | `rattle-web`, `rattle-tiny-api` |
 | Live updates, in any of these | Add `rattle-websocket` |
+| File uploads, in any of these | Add `rattle-upload` |
 | Email, from any of these | Add `rattle-email`, and `rattle-jobs` to send it in the background |
 
 ## The parts, one at a time
@@ -166,7 +167,7 @@ These two do not need a web server, so you can also use them in other programs, 
 | [rattle-websocket](https://github.com/jtrefry/rattle-websocket) | Live messages over WebSockets | `axum-core`, `rattle-gzip` |
 | [rattle-typescript](https://github.com/jtrefry/rattle-typescript) | Generates a TypeScript client from your routes | `axum-core` |
 | [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) | Limits how many requests each address can make | `axum-core` |
-| [rattle-upload](https://github.com/jtrefry/rattle-upload) | File uploads (planned) | `axum-core` |
+| [rattle-upload](https://github.com/jtrefry/rattle-upload) | File uploads | `axum-core` |
 | **Core** | | |
 | [axum-core](https://github.com/jtrefry/rattle-axum) | Requests, responses, errors, and who is calling | `rattle-http`, `rattle-json`, `rattle-base` |
 | **Standalone** | | |

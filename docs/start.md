@@ -27,6 +27,8 @@ bazel test //...
 
 The first build takes 10 minutes or more, because it also checks the proofs of Rattle's own library. Later builds are much faster.
 
+The folder takes about 1.1 GB on your disk. Almost all of that is Rattle itself, with its compiler and proofs. Our libraries add less than 10 MB.
+
 You can delete the first clone of `rattle-framework` afterwards. Your app has its own copy.
 
 ## Add, remove and update libraries
