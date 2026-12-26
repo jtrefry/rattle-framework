@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/banner.jpg" width="100%" alt="Rattle Framework: Pages, APIs, and small libraries. How they all fit together. The picture is of Dreamveil, a violet rattlesnake in the morning mist.">
+</p>
+
 <h1 align="center">Rattle Framework</h1>
 
 <p align="center">
@@ -94,5 +98,7 @@ choose what to start from. Tell me which parts work today and which are only pla
 - **Rattle builds on x86-64 Linux.**
 
 To work on any of the repos, start with [AGENTS.md](AGENTS.md).
+
+The snake at the top is Dreamveil, one of the rare ones to be found in [Rattle Trail](https://github.com/jtrefry/rattle-trail).
 
 MIT License. See [LICENSE](LICENSE). An independent project, not affiliated with Anthropic.
