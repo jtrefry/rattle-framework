@@ -160,30 +160,30 @@ These two do not need a web server, so you can also use them in other programs, 
 | [rattle-web](https://github.com/jtrefry/rattle-web) | Pages, security headers, images and scripts | `rattle-axum`, `rattle-html`, `rattle-gzip`, `rattle-crypto` |
 | [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) | API keys, documentation, health checks, settings | `rattle-axum`, `rattle-crypto` |
 | **Server** | | |
-| [rattle-axum](https://github.com/jtrefry/rattle-axum) | The route table and the server | `axum-core` |
+| [rattle-axum](https://github.com/jtrefry/rattle-axum) | Routes and the web server | `axum-core` |
 | **Add-ons** | | |
-| [rattle-session](https://github.com/jtrefry/rattle-session) | Signed session cookies, and who is signed in | `axum-core`, `rattle-crypto` |
-| [rattle-websocket](https://github.com/jtrefry/rattle-websocket) | WebSockets | `axum-core`, `rattle-gzip` |
-| [rattle-typescript](https://github.com/jtrefry/rattle-typescript) | A typed browser client, made from the routes | `axum-core` |
-| [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) | Refuse callers that ask too often | `axum-core` |
-| [rattle-upload](https://github.com/jtrefry/rattle-upload) | Files sent by a form | `axum-core` |
+| [rattle-session](https://github.com/jtrefry/rattle-session) | Remembers who is signed in, with a signed cookie | `axum-core`, `rattle-crypto` |
+| [rattle-websocket](https://github.com/jtrefry/rattle-websocket) | Live messages over WebSockets | `axum-core`, `rattle-gzip` |
+| [rattle-typescript](https://github.com/jtrefry/rattle-typescript) | Generates a TypeScript client from your routes | `axum-core` |
+| [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) | Limits how many requests each address can make | `axum-core` |
+| [rattle-upload](https://github.com/jtrefry/rattle-upload) | File uploads (planned) | `axum-core` |
 | **Core** | | |
-| [axum-core](https://github.com/jtrefry/rattle-axum) | Requests, answers, extractors, callers | `rattle-http`, `rattle-json`, `rattle-base` |
+| [axum-core](https://github.com/jtrefry/rattle-axum) | Requests, responses, errors, and who is calling | `rattle-http`, `rattle-json`, `rattle-base` |
 | **Standalone** | | |
-| [rattle-jobs](https://github.com/jtrefry/rattle-jobs) | Work to do later, kept in the app's store | `rattle-store`, `rattle-json`, `rattle-base` |
-| [rattle-store-files](https://github.com/jtrefry/rattle-store-files) | Records in files | `rattle-store`, `rattle-json`, `rattle-base` |
-| [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres) | Records in PostgreSQL | `rattle-store`, `rattle-postgres`, `rattle-base` |
-| [rattle-store](https://github.com/jtrefry/rattle-store) | What storage must do, and records in memory for tests | `rattle-json`, `rattle-base` |
-| [rattle-postgres](https://github.com/jtrefry/rattle-postgres) | A PostgreSQL client, for any SQL | `rattle-crypto`, `rattle-base` |
-| [rattle-passkey](https://github.com/jtrefry/rattle-passkey) | Passkey sign-in | `rattle-json`, `rattle-crypto`, `rattle-base` |
-| [rattle-email](https://github.com/jtrefry/rattle-email) | Build a message and hand it over | `rattle-html`, `rattle-base` |
+| [rattle-jobs](https://github.com/jtrefry/rattle-jobs) | Background jobs, saved with your app's data | `rattle-store`, `rattle-json`, `rattle-base` |
+| [rattle-store-files](https://github.com/jtrefry/rattle-store-files) | Keeps records in files | `rattle-store`, `rattle-json`, `rattle-base` |
+| [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres) | Keeps records in PostgreSQL | `rattle-store`, `rattle-postgres`, `rattle-base` |
+| [rattle-store](https://github.com/jtrefry/rattle-store) | Saves records, with several changes together or not at all | `rattle-json`, `rattle-base` |
+| [rattle-postgres](https://github.com/jtrefry/rattle-postgres) | Runs your own SQL in PostgreSQL | `rattle-crypto`, `rattle-base` |
+| [rattle-passkey](https://github.com/jtrefry/rattle-passkey) | Sign-in with a fingerprint, a face scan or a security key | `rattle-json`, `rattle-crypto`, `rattle-base` |
+| [rattle-email](https://github.com/jtrefry/rattle-email) | Sends email through a mail program | `rattle-html`, `rattle-base` |
 | **Foundation** | | |
-| [rattle-http](https://github.com/jtrefry/rattle-http) | HTTP/1.1 messages, connections and a client | `rattle-base` |
-| [rattle-base](https://github.com/jtrefry/rattle-base) | Locks, threads, time, random bytes, base64 | |
-| [rattle-json](https://github.com/jtrefry/rattle-json) | JSON values, typed records, schemas | |
-| [rattle-crypto](https://github.com/jtrefry/rattle-crypto) | Hashes, HMAC, signatures | |
-| [rattle-gzip](https://github.com/jtrefry/rattle-gzip) | Compress and decompress | |
-| [rattle-html](https://github.com/jtrefry/rattle-html) | HTML that is escaped as it is built | |
+| [rattle-http](https://github.com/jtrefry/rattle-http) | Reads and writes HTTP, and calls other servers | `rattle-base` |
+| [rattle-base](https://github.com/jtrefry/rattle-base) | Locks, threads, clocks, random bytes and base64, in versions that cannot panic | |
+| [rattle-json](https://github.com/jtrefry/rattle-json) | Turns JSON into your types and back | |
+| [rattle-crypto](https://github.com/jtrefry/rattle-crypto) | Hashes, HMAC and signatures | |
+| [rattle-gzip](https://github.com/jtrefry/rattle-gzip) | Makes data smaller with gzip | |
+| [rattle-html](https://github.com/jtrefry/rattle-html) | Builds HTML that is always escaped | |
 
 A library that depends on `axum-core` may also use `rattle-http`, `rattle-json` and `rattle-base` directly, because `axum-core` already includes them.
 
