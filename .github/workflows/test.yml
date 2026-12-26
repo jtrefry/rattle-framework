@@ -24,6 +24,9 @@ jobs:
       - name: Check that each library asks for what the graph says
         run: python3 scripts/fits.py --tested
 
+      - name: Test the check of pinned libraries
+        run: python3 scripts/pins_test.py
+
       - name: Check that we put no copyright notice of our own on anything
         run: |
           if git grep -nIiE 'copyright.*james [t]refry'; then exit 1; fi
