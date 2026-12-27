@@ -38,6 +38,9 @@ jobs:
       - name: Test the check of pinned libraries
         run: python3 scripts/pins_test.py
 
+      - name: Test the check of the samples in the documentation
+        run: python3 scripts/samples_test.py
+
       - name: Test the script that releases the libraries
         run: python3 scripts/release_test.py
 
