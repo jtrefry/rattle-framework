@@ -117,8 +117,8 @@ struct Challenge {
     site: String,
 }
 
-/// What a passkey answers. A new one has no signature.
 #[derive(FromJson, Schema)]
+/// What a passkey answers. A new one has no signature.
 struct Answer {
     name: String,
     client: String,
