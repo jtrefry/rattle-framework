@@ -18,8 +18,9 @@ This page explains the main design decisions in the frameworks and libraries. Ea
 **The design:** unless a route is marked `public`, the first argument of its handler must say who is calling. For a website that is a signed-in person. For an API it is the name that belongs to the API key.
 
 ```rust
-fn page(SignedIn(me): SignedIn<Account>) -> Page
-fn count(ApiKey(who): ApiKey, Path(id): Path<String>) -> Result<Json<Count>, HttpError>
+fn page(SignedIn(me): SignedIn<Account>, State(app): State<App>) -> Result<Page, HttpError>
+
+fn count(ApiKey(who): ApiKey, Path(id): Path<String>, State(app): State<App>) -> Result<Json<Count>, HttpError>
 ```
 
 **Why:** forgetting to check the caller is one of the most common and most serious mistakes in web apps. Here the compiler finds it.
@@ -39,7 +40,10 @@ fn count(ApiKey(who): ApiKey, Path(id): Path<String>) -> Result<Json<Count>, Htt
 **The design:** you can put a list of checks in front of your routes. They run in order, and the first one that refuses the request ends it.
 
 ```rust
-routes! { App, [axum::refuse_cross_site, rate_limit::limit] { ... } }
+web::routes! { App, [rate_limit::limit] {
+    GET "/" => page,
+    // ...
+} }
 ```
 
 **Why:** some rules apply to every request. If they were in the handlers, someone would forget one.
@@ -132,7 +136,7 @@ This cannot cover work outside the store. If a worker sends an email and then cr
 
 **Why:** Rattle does not have a package registry yet. With submodules, nothing is copied, and the app's history records exactly which version of each library it was built with.
 
-**How it works:** [versions.json](../versions.json) lists the versions that were tested together. Our CI creates a new app of each kind with them, then builds and tests it. `app.py update` moves your app to the newest tested set.
+**How it works:** [versions.json](../versions.json) lists the versions that were tested together. Our CI creates a new app of each kind with them, then builds and tests it. It also runs the tests of every library with these versions, and uses an app with all of them in a browser. `app.py update` moves your app to the newest tested set.
 
 The list stays current by itself. Once a day, a job looks for libraries with newer commits, tests them together in the same way, and opens a pull request. A person merges it, so nothing new reaches an app without somebody's approval.
 

@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: MIT
+
+//! What can be checked without a server. The rest is in check.mjs.
+
+use crate::App;
+
+#[test]
+fn every_route_says_who_may_call_it() {
+    let routes = axum::api::<App>();
+    let callers = |wanted: Option<&str>| -> Vec<String> {
+        let of = routes.operations.iter().filter(|route| !route.public && route.caller == wanted);
+        of.map(|route| route.path.to_string()).collect()
+    };
+    assert_eq!(callers(Some("cookie")), ["/", "/notes/{id}", "/pictures", "/live"]);
+    assert_eq!(callers(Some("bearer")), ["/api/count/{id}"]);
+    assert_eq!(callers(None), Vec::<String>::new());
+}

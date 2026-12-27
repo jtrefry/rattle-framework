@@ -75,11 +75,13 @@ def tracked(root):
 def programs(root):
     files = tracked(root)
     build = "\n".join((root / name).read_text() for name in files if Path(name).name == "BUILD.bazel")
+    # rattle-framework itself has no BUILD.bazel. Its CI copies `tests` into an app.
+    builds = (root / "BUILD.bazel").is_file()
     for name in files:
         if re.search(r"(^|/)(examples|refused|src|tests)/.*\.rt$", name):
             path = Path(name)
             # Bazel finds what is in `src/` by itself.
-            if "src" not in path.parts and not re.search(rf"\b({re.escape(path.stem)}|{re.escape(path.parent.name)}/)", build):
+            if builds and "src" not in path.parts and not re.search(rf"\b({re.escape(path.stem)}|{re.escape(path.parent.name)}/)", build):
                 sys.exit(f"{name} is in no BUILD.bazel, so nothing builds it")
             yield read((root / name).read_text())
 

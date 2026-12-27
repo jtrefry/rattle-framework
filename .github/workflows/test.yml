@@ -62,12 +62,14 @@ jobs:
           - kind: --web --api
             add: ""
     steps:
-      - name: Check out rattle-framework
+      - &check-out
+        name: Check out rattle-framework
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ inputs.ref }}
 
-      - name: Install Bazelisk
+      - &install-bazelisk
+        name: Install Bazelisk
         env:
           BAZELISK_SHA256: fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4
         run: |
@@ -89,3 +91,54 @@ jobs:
           cd ../my-app
           python3 libs/rattle-framework/scripts/app.py check
           bazel test //... --test_output=errors
+
+  # One app with every library: their own tests with the versions that an app
+  # gets, and then the app itself, which a person would use in a browser.
+  together:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tiny
+          POSTGRES_PASSWORD: tiny
+          POSTGRES_DB: tiny
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tiny" --health-interval 2s
+          --health-timeout 2s --health-retries 30
+    steps:
+      - *check-out
+      - *install-bazelisk
+
+      - name: Make an app with every library
+        run: |
+          python3 scripts/app.py new ../my-app --web --api
+          cd ../my-app
+          python3 libs/rattle-framework/scripts/app.py add session passkey typescript websocket rate-limit upload email jobs store-postgres postgres
+          cp libs/rattle-framework/tests/together/*.rt src/
+
+      - name: Check that every sample in our documentation is in a program
+        run: cd ../my-app && python3 libs/rattle-framework/scripts/samples.py libs/rattle-framework libs/rattle-framework-store
+
+      - name: Run each library's own tests
+        run: cd ../my-app && bazel test $(python3 libs/rattle-framework/scripts/suites.py) --test_output=errors
+
+      - name: Prove the app, and test it
+        run: cd ../my-app && bazel test //... --test_output=errors
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Use the app in Chrome
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: tiny
+          PGPASSWORD: tiny
+          PGDATABASE: together
+        run: |
+          cd ../my-app
+          PGDATABASE=tiny psql -c "create database together"
+          node libs/rattle-framework/tests/together/check.mjs bazel-bin/my_app

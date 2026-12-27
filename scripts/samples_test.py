@@ -77,6 +77,14 @@ class Samples(unittest.TestCase):
         # The rules find the files of a library by themselves.
         self.assertEqual(self.check("fn main() {}", at="src/lib.rt", build="")[0], 0)
 
+    def test_a_repo_that_bazel_does_not_build_can_have_programs(self):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "tests").mkdir()
+            (Path(root) / "tests/app.rt").write_text(PROGRAM)
+            (Path(root) / "README.md").write_text("```rust\nfn main() {}\n```\n")
+            subprocess.run(["git", "init", "-q", root], check=True)
+            self.assertEqual(subprocess.run([sys.executable, str(SCRIPT), root], capture_output=True).returncode, 0)
+
     def test_programs_of_another_folder_can_count(self):
         more = {"other/src/lib.rt": "pub trait Storage {\n    /// One.\n    fn load(&self);\n}\n"}.items()
         code, said = self.check("pub trait Storage {\n    fn load(&self);\n}", more=more)

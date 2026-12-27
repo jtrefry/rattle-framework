@@ -97,7 +97,7 @@ jobs:
           for name in new:
               if old.get(name) != new[name]:
                   print(f"| {name} | [{old[name][:7]} to {new[name][:7]}](https://github.com/jtrefry/{name}/compare/{old[name]}...{new[name]}) |")
-          print(f"\n**Tested:** each library passed its own checks, and [this run]({os.environ['RUN']}) built and tested three new apps with all of them. GitHub shows no checks below, because it starts none for a pull request that a workflow opens.")
+          print(f"\n**Tested:** each library passed its own checks, and [this run]({os.environ['RUN']}) built and tested three new apps with them, ran the tests of every library with this set, and used an app with all of them in a browser. GitHub shows no checks below, because it starts none for a pull request that a workflow opens.")
           BODY
           git push -q --force origin HEAD:refs/heads/newest-libraries
           git push -q origin --delete newest-libraries-untested
