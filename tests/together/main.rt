@@ -1,0 +1,335 @@
+// SPDX-License-Identifier: MIT
+
+//! An app that uses every library: a notebook where people sign in with a
+//! passkey. CI builds it from the newest libraries, proves that it cannot
+//! panic, and uses it in Chrome (`check.mjs`). `docs/design.md` shows parts of
+//! it.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::io;
+use std::path::Path as FilePath;
+use std::process::ExitCode;
+use std::sync::Arc;
+use std::time::Duration;
+
+use api::{setting, ApiKey, Config, HasKeys, Keys};
+use axum::http::Response;
+use axum::{with, Answered, Cookies, HttpError, IntoResponse, Json, Mutex, Path, State, With};
+use email::{Address, Mail, Message, Relay};
+use json::{FromJson, Schema, ToJson};
+use passkey::{Passkey, PasskeyError, Passkeys};
+use rate_limit::{HasLimiter, Limiter};
+use session::{Accounts, Sessions, SignedIn};
+use store::{Folder, Store};
+use store_postgres::Postgres;
+use upload::Upload;
+use web::{Assets, Html, Page, Site};
+use websocket::WebSocketUpgrade;
+
+type Records = Store<Postgres>;
+
+#[derive(Clone)]
+struct App(Arc<Parts>);
+
+struct Parts {
+    config: Config,
+    store: Records,
+    sessions: Sessions,
+    passkeys: Passkeys,
+    limiter: Limiter,
+    mail: Mail<Relay>,
+    assets: Assets,
+    /// Where uploaded files go.
+    files: String,
+    /// How many mails the worker has sent.
+    sent: Mutex<u64>,
+}
+
+impl Site for App {}
+
+impl HasKeys for App {
+    fn keys(&self) -> &Keys {
+        &self.0.config.keys
+    }
+}
+
+impl HasLimiter for App {
+    fn limiter(&self) -> &Limiter {
+        &self.0.limiter
+    }
+}
+
+/// Somebody who has signed up.
+#[derive(FromJson, ToJson)]
+struct Account {
+    name: String,
+    passkey: String,
+    public_key: Vec<u8>,
+}
+
+impl Accounts for App {
+    type Account = Account;
+
+    fn signed_in(&self, cookies: &Cookies) -> Result<Account, HttpError> {
+        let name = self.0.sessions.read(cookies).ok_or_else(|| HttpError::unauthorized("Sign in first."))?;
+        let account = self.0.store.get(&Folder::root().folder("accounts")?.key(&name)?)?;
+        account.ok_or_else(|| HttpError::unauthorized("Sign in first."))
+    }
+}
+
+web::routes! { App, [rate_limit::limit] {
+    /// The page, for people
+    GET "/" => page,
+    GET "/welcome" public => welcome,
+    GET "/assets/{file}" public => asset,
+    /// A question for a passkey
+    POST "/challenge" public => challenge,
+    POST "/sign-up" public => sign_up,
+    POST "/sign-in" public => sign_in,
+    POST "/sign-out" public => sign_out,
+    /// Keep a note, and send a mail about it if it is new
+    PUT "/notes/{id}" => save,
+    /// Keep a picture
+    POST "/pictures" => picture,
+    /// Say how many notes there are, whenever the browser asks
+    GET "/live" => live,
+    /// How many notes somebody has, for programs
+    GET "/api/count/{id}" => count,
+    GET "/health" public => api::health,
+} }
+
+#[derive(FromJson, ToJson, Schema)]
+/// Something to remember.
+struct Note {
+    text: String,
+}
+
+#[derive(FromJson, ToJson, Schema)]
+struct Count {
+    notes: usize,
+}
+
+#[derive(ToJson, Schema)]
+struct Challenge {
+    challenge: String,
+    site: String,
+}
+
+#[derive(FromJson, Schema)]
+/// What a passkey answers. A new one has no signature.
+struct Answer {
+    name: String,
+    client: String,
+    device: String,
+    signature: Option<String>,
+}
+
+#[derive(FromJson, Schema)]
+struct Ask {
+    name: String,
+}
+
+#[derive(ToJson, Schema)]
+struct Kept {
+    name: String,
+    bytes: usize,
+}
+
+fn notes_of(app: &App, who: &str) -> Result<Vec<(String, Note)>, HttpError> {
+    Ok(app.0.store.list(&Folder::root().folder("notes")?.folder(who)?, "", 100)?)
+}
+
+fn layout(app: &App, content: &Html) -> Page {
+    let mut page = Html::new();
+    page.doctype().element("html", &[("lang", "en")], |html| {
+        html.element("head", &[], |head| {
+            head.element_text("title", &[], "Notebook");
+            for name in ["rattle.js", "page.js"] {
+                if let Some(script) = app.0.assets.script(name) {
+                    head.append(&script);
+                }
+            }
+        });
+        html.element("body", &[("data-boost", "")], |body| {
+            body.append(content);
+        });
+    });
+    Page(page)
+}
+
+fn page(SignedIn(me): SignedIn<Account>, State(app): State<App>) -> Result<Page, HttpError> {
+    let notes = notes_of(&app, &me.name)?;
+    let mut content = Html::new();
+    content.element_text("h1", &[], &format!("The notes of {}", me.name));
+    content.element("ul", &[], |list| {
+        for (_, note) in notes.iter() {
+            list.element_text("li", &[], &note.text);
+        }
+    });
+    Ok(layout(&app, &content))
+}
+
+fn welcome(State(app): State<App>) -> Page {
+    let mut content = Html::new();
+    content.element_text("h1", &[], "Welcome");
+    layout(&app, &content)
+}
+
+fn asset(State(app): State<App>, Path(file): Path<String>, headers: axum::http::HeaderMap) -> Response {
+    app.0.assets.respond(&file, &headers)
+}
+
+fn refused(error: PasskeyError) -> HttpError {
+    HttpError::bad_request(&error.to_string())
+}
+
+fn challenge(State(app): State<App>) -> Result<Json<Challenge>, HttpError> {
+    let passkeys = &app.0.passkeys;
+    Ok(Json(Challenge { challenge: passkeys.issue("sign").map_err(refused)?, site: passkeys.site().to_string() }))
+}
+
+/// Start a session for somebody who has shown who they are.
+fn started(app: &App, name: &str) -> With<Json<Kept>> {
+    with(Json(Kept { name: name.to_string(), bytes: 0 })).cookie(app.0.sessions.start(name))
+}
+
+fn sign_up(State(app): State<App>, Json(answer): Json<Answer>) -> Result<With<Json<Kept>>, HttpError> {
+    let made: Passkey = app.0.passkeys.register("sign", &answer.client, &answer.device).map_err(refused)?;
+    let key = Folder::root().folder("accounts")?.key(&answer.name)?;
+    app.0.store.change(|change| {
+        if change.get::<Account>(&key)?.is_some() {
+            return Err(HttpError::conflict("That name is taken."));
+        }
+        let account = Account { name: answer.name.clone(), passkey: made.id.clone(), public_key: made.public_key.to_vec() };
+        Ok(change.put(&key, &account)?)
+    })?;
+    Ok(started(&app, &answer.name))
+}
+
+fn sign_in(State(app): State<App>, Json(answer): Json<Answer>) -> Result<With<Json<Kept>>, HttpError> {
+    let account: Option<Account> = app.0.store.get(&Folder::root().folder("accounts")?.key(&answer.name)?)?;
+    let account = account.ok_or_else(|| HttpError::unauthorized("Nobody has that name."))?;
+    let public_key: [u8; 64] = account.public_key.try_into().map_err(|_| HttpError::internal("a broken key"))?;
+    let signature = answer.signature.unwrap_or_default();
+    let passkeys = &app.0.passkeys;
+    passkeys.verify("sign", &public_key, &answer.client, &answer.device, &signature).map_err(refused)?;
+    Ok(started(&app, &account.name))
+}
+
+fn sign_out(State(app): State<App>) -> With<&'static str> {
+    with("bye").cookie(app.0.sessions.end())
+}
+
+fn save(
+    SignedIn(account): SignedIn<Account>,
+    State(app): State<App>,
+    Path(id): Path<String>,
+    Json(note): Json<Note>,
+) -> Result<Json<Note>, HttpError> {
+    let (app, me, now) = (&app.0, account.name, base::unix_time().as_secs());
+    let key = Folder::root().folder("notes")?.folder(&me)?.key(&id)?;
+    app.store.change(|change| {
+        if change.get::<Note>(&key)?.is_none() {
+            jobs::add(change, now, "new-note", &id)?;
+        }
+        change.put(&key, &note)
+    })?;
+    Ok(Json(note))
+}
+
+fn picture(_: SignedIn<Account>, State(app): State<App>, mut form: Upload) -> Result<Json<Kept>, HttpError> {
+    while let Some(mut part) = form.next()? {
+        if part.name() == "picture" {
+            let file = part.save_in(FilePath::new(&app.0.files), 100_000)?;
+            let bytes = file.bytes();
+            return Ok(Json(Kept { name: file.keep(), bytes }));
+        }
+    }
+    Err(HttpError::bad_request("choose a picture"))
+}
+
+fn live(
+    SignedIn(me): SignedIn<Account>,
+    State(app): State<App>,
+    upgrade: WebSocketUpgrade<Ask, Count>,
+) -> Result<Answered, HttpError> {
+    let mut socket = upgrade.accept()?;
+    while let Some(ask) = socket.receive() {
+        // Only one's own.
+        let notes = if ask.name == me.name { notes_of(&app, &me.name)?.len() } else { 0 };
+        if socket.send_json(&Count { notes }).is_err() {
+            break;
+        }
+    }
+    Ok(Answered)
+}
+
+fn count(ApiKey(who): ApiKey, Path(id): Path<String>, State(app): State<App>) -> Result<Json<Count>, HttpError> {
+    axum::log(&format!("{who} asks about a notebook"));
+    Ok(Json(Count { notes: notes_of(&app, &id)?.len() }))
+}
+
+/// Do the next job that is due, and say whether there was one.
+fn work(app: &App) -> io::Result<bool> {
+    let parts = &app.0;
+    let now = base::unix_time().as_secs();
+    let Some(job) = jobs::take(&parts.store, now, 60)? else {
+        return Ok(false);
+    };
+    let from = Address::new("notebook@example.com")?;
+    let to = Address::new("ana@example.com")?;
+    let mut html = Html::new();
+    html.element_text("p", &[], &format!("New: {}", job.work.body));
+    let message = Message::new(from, to, "A new note", &format!("New: {}\n", job.work.body))?.html(html);
+    if parts.mail.send(&message).is_err() {
+        // The mail program is away. Try again soon.
+        parts.store.change(|change| jobs::later(change, &job, now.saturating_add(1)))?;
+        return Ok(false);
+    }
+    parts.store.change(|change| jobs::finish(change, &job))?;
+    let mut sent = parts.sent.lock();
+    *sent = sent.saturating_add(1);
+    Ok(true)
+}
+
+fn start() -> io::Result<()> {
+    let config = Config::from_env()?;
+    let wrong = |why: &str| io::Error::new(io::ErrorKind::InvalidInput, why.to_string());
+    let key = setting("SESSION_KEY", "");
+    let origin = format!("http://localhost:{}", config.port);
+    let mut assets = Assets::load_dir("/assets", FilePath::new(&setting("ASSETS", "assets")))?;
+    assets.add_runtime();
+    let app = App(Arc::new(Parts {
+        store: Store::new(Postgres::connect(postgres::Config::from_env()?)?),
+        sessions: Sessions::new(key.as_bytes()).map_err(wrong)?,
+        passkeys: Passkeys::new(&origin, key.as_bytes()).map_err(wrong)?,
+        limiter: Limiter::new(setting("PER_MINUTE", "300").parse().unwrap_or(300)),
+        mail: Mail::new(Relay::here(setting("MAIL_PORT", "25").parse().unwrap_or(25))),
+        assets,
+        files: setting("FILES", "files"),
+        sent: Mutex::new(0),
+        config,
+    }));
+    let stop = axum::Stop::on_signals()?;
+    let worker = app.clone();
+    axum::spawn(move || loop {
+        if !work(&worker).unwrap_or(false) {
+            axum::pause(Duration::from_millis(100));
+        }
+    });
+    let (address, serve) = (app.0.config.address(), app.0.config.serve());
+    axum::run_until(stop, app, address, serve)
+}
+
+fn main() -> ExitCode {
+    if axum::argument(1).as_deref() == Some("typescript") {
+        axum::print(&typescript::typescript(&axum::api::<App>()));
+        return ExitCode::SUCCESS;
+    }
+    axum::exit(start())
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+
+name: Check the samples in the documentation
+description: Fail in seconds when a Rattle sample in a Markdown file is in no program that Bazel builds.
+
+runs:
+  using: composite
+  steps:
+    - name: Check that every sample is in a real program
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/../../../scripts/samples.py"
