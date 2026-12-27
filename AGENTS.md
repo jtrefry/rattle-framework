@@ -24,5 +24,5 @@ These are the rules for every framework and library repo. Each repo also has its
 - Diagrams here run from top to bottom: `flowchart TB`. Keep each one small enough to read on a phone.
 - When a library is ready, or something moves, update `docs/features.md` and the plan in the same pull request.
 - `scripts/app.py` creates apps and manages their libraries. `scripts/app_test.py` tests it with small test repos. CI also creates, builds and tests a real app of each kind.
-- `versions.json` lists the versions of the libraries that apps get. After changes in the libraries are merged, run `python3 scripts/versions.py update`. Merge that only if CI has built all three kinds of app.
+- `versions.json` lists the versions of the libraries that apps get. Nobody has to remember to update it: once a day, `.github/workflows/newest.yml` looks for newer commits, tests them together in all three kinds of app, and opens a pull request for a person to merge. To have it sooner, start that workflow by hand, or run `python3 scripts/versions.py update`.
 - `scripts/fits.py FOLDER...` checks that a library depends on exactly what the map says. Run it before a pull request in a library.

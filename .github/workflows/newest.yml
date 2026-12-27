@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: MIT
+
+# Once a day, look for newer commits of the libraries. Test them together in new
+# apps, and open a pull request that gives them to every app. Nobody has to
+# remember it, and nothing reaches an app before a person merges that.
+#
+# To start it by hand: Actions, Newest libraries, Run workflow.
+name: Newest libraries
+
+on:
+  schedule:
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: newest-libraries
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Look for newer libraries
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      commit: ${{ steps.look.outputs.commit }}
+    steps:
+      - name: Check out rattle-framework
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+
+      # An app under test fetches the list from GitHub, so it has to be there
+      # first. It waits on a branch of its own until it has passed.
+      - name: Update the list
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/versions.py update
+          if git diff --quiet; then
+            echo "The list is up to date." | tee -a "$GITHUB_STEP_SUMMARY"
+            # Somebody may have updated it by hand.
+            if [ -n "$(gh pr list --head newest-libraries --json number --jq '.[].number')" ]; then
+              gh pr close newest-libraries --delete-branch --comment "The list on main is up to date."
+            fi
+            exit 0
+          fi
+          if git fetch -q --depth 1 origin newest-libraries 2>/dev/null && git diff --quiet FETCH_HEAD; then
+            echo "The open pull request has the newest libraries already." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Give apps the newest libraries"
+          git push -q --force origin HEAD:refs/heads/newest-libraries-untested
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test them together
+    needs: look
+    if: needs.look.outputs.commit
+    uses: ./.github/workflows/test.yml
+    with:
+      ref: ${{ needs.look.outputs.commit }}
+
+  propose:
+    name: Open the pull request
+    needs: [look, test]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out what was tested
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ needs.look.outputs.commit }}
+          fetch-depth: 2
+
+      # GitHub starts no checks for a pull request that a workflow opens, so it
+      # links to the run that tested exactly this commit.
+      - name: Open the pull request, or update it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - > body.md <<'BODY'
+          import json, os, subprocess
+          read = lambda at: json.loads(subprocess.run(["git", "show", f"{at}:versions.json"], capture_output=True, text=True, check=True).stdout)["libraries"]
+          old, new = read("HEAD~1"), read("HEAD")
+          print("These libraries have newer commits on `main`. Once this is merged, new apps get them, and so do apps that run `app.py update`.\n")
+          print("| Library | What is new |\n|---|---|")
+          for name in new:
+              if old.get(name) != new[name]:
+                  print(f"| {name} | [{old[name][:7]} to {new[name][:7]}](https://github.com/jtrefry/{name}/compare/{old[name]}...{new[name]}) |")
+          print(f"\n**Tested:** each library passed its own checks, and [this run]({os.environ['RUN']}) built and tested three new apps with all of them. GitHub shows no checks below, because it starts none for a pull request that a workflow opens.")
+          BODY
+          git push -q --force origin HEAD:refs/heads/newest-libraries
+          git push -q origin --delete newest-libraries-untested
+          if [ -n "$(gh pr list --head newest-libraries --json number --jq '.[].number')" ]; then
+            gh pr edit newest-libraries --body-file body.md
+          else
+            gh pr create --base main --head newest-libraries --title "Give apps the newest libraries" --body-file body.md
+          fi
