@@ -7,7 +7,7 @@
   },
   "libraries": {
     "rattle-framework-axum": "44cf8af5f1979c7fadb5c22e1347d9cf70d81945",
-    "rattle-framework-base": "54bb58bfcc49545e98badfd8376ad7a5e3e89615",
+    "rattle-framework-base": "a91f9e43e681ec9487353a6ae77f656a9db5a231",
     "rattle-framework-crypto": "723a9900646137de52e30eeb623e995e448a6711",
     "rattle-framework-email": "130f6e9a6f96eee97d286bf73993bac6c9d934d5",
     "rattle-framework-gzip": "6339bfd7ce7b61b821a918551b9a329d626e5993",
@@ -18,7 +18,7 @@
     "rattle-framework-passkey": "a0d33151f533fe101537746c3585315726b5cf0b",
     "rattle-framework-postgres": "dcbff40df36fa324c3619ea7f7a571db33b66c6b",
     "rattle-framework-rate-limit": "925cc94aa937146dac79a9bea28a41c17d48261e",
-    "rattle-framework-session": "b3805188d517592f0fd6c56223c404ccd4dfb2d6",
+    "rattle-framework-session": "fecf09e9824e01ee75011117e88f358eb632e8bd",
     "rattle-framework-store": "476e282c3dafc810eaf75de94d67da2549253fc7",
     "rattle-framework-store-files": "8e0a7391481ac467248d05558d80dc7d9a13a834",
     "rattle-framework-store-postgres": "1ba7a3714a708a2dd0046370827ebf20a01b2207",
