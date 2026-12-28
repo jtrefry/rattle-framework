@@ -134,7 +134,7 @@ This cannot cover work outside the store. If a worker sends an email and then cr
 
 **The design:** your app is one git repository, and each library is a submodule in its `libs` folder. The script [app.py](start.md) sets this up.
 
-**Why:** with submodules, nothing is copied, and the app's history records exactly which version of each library it was built with. Apps created with rattle-framework still use the script and git submodules. A hand-built app can clone a library and use `local_path_override`. A hand-built app can also get a listed library from the unofficial community registry. [Start an app](start.md) explains both of those ways.
+**Why:** with submodules, nothing is copied, and the app's history records exactly which version of each library it was built with. Apps created with rattle-framework still use the script and git submodules. A hand-built app can clone a library and use `local_path_override`. A hand-built app can also get a listed library from either unofficial community registry, Rattle on Legs or maraca.dev. [Start an app](start.md) explains both of those ways.
 
 **How it works:** [versions.json](../versions.json) lists the versions that were tested together. Our CI creates a new app of each kind with them, then builds and tests it. It also runs the tests of every library with these versions, and uses an app with all of them in a browser. `app.py update` moves your app to the newest tested set.
 
