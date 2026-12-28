@@ -1,18 +1,18 @@
 # Start an app
 
-## The design
+## How does an app start?
 
-A script creates your app. It makes a folder with a small app that already works, and adds the compiler and the libraries to it. Your app is one git repository, and each library is a git submodule inside it.
+A script creates your app. It makes a folder with a small app that already works, and it adds the compiler and the libraries to that folder. Your app is one git repository. Each library is a git submodule inside it.
 
-## Why there is a script
+Apps created with rattle-framework use this script and those submodules. If you set up an app by hand, you can clone a library, or you can get a listed library from a community registry. Those two ways are later on this page.
 
-An app has to list every library it uses, including the ones that those libraries need, in versions that work together. The script does this for you, and it uses versions that we have tested together.
+## Why is there a script?
 
-Apps created with rattle-framework still use the script and git submodules. A hand-built app can clone a library, or get a listed library from the unofficial community registry. Those two ways are later on this page.
+An app has to list every library it uses, including the libraries that those libraries need, in versions that work together. The script does that listing for you. It uses versions that we have tested together.
 
-## Create your app
+## How do I create an app?
 
-You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`.
+You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. Clone this repository, then run the script. The `--web` option creates a website.
 
 ```sh
 git clone https://github.com/jtrefry/rattle-framework
@@ -33,9 +33,9 @@ The folder takes about 1.1 GB on your disk. Almost all of that is Rattle itself,
 
 You can delete the first clone of `rattle-framework` afterwards. Your app has its own copy.
 
-## Add, remove and update libraries
+## How do I add, remove, and update libraries?
 
-[What you can use](features.md) lists all the libraries. Run these commands in your app's folder:
+[What you can use](features.md) lists all the libraries. Run these commands in your app's folder. The script adds any other libraries that the one you named needs, and it writes `MODULE.bazel` for you.
 
 | Command | What it does |
 |---|---|
@@ -46,16 +46,18 @@ You can delete the first clone of `rattle-framework` afterwards. Your app has it
 
 An update can include breaking changes. The pull requests of each library describe them.
 
-## Clone an app that already exists
+## How do I clone an app that already exists?
 
-Git does not download submodules by default. After you clone the app, run:
+Git does not download submodules by default. After you clone the app, initialize the framework submodule, then run setup so the other libraries are present.
 
 ```sh
 git submodule update --init libs/rattle-framework
 python3 libs/rattle-framework/scripts/app.py setup
 ```
 
-## What is in the folder
+## What is in the folder?
+
+The script writes the build files and puts the compiler and the libraries in `libs/`. You can change `BUILD.bazel`. The script writes `libraries.bzl` and `MODULE.bazel`.
 
 ```
 my-app/
@@ -69,9 +71,9 @@ my-app/
   libs/               the compiler and the libraries, as git submodules
 ```
 
-## Add a library to an app you set up by hand
+## How do I add a library by cloning it?
 
-A hand-built app can clone the library and point Bazel at that folder. Put the compiler and the libraries next to each other. For the JSON library, add this to `MODULE.bazel`, and add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`:
+A hand-built app can clone the library and point Bazel at that folder. Put the compiler and the libraries next to each other. For the JSON library, add the module to `MODULE.bazel`, override it to the clone, and add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`.
 
 ```
 bazel_dep(name = "rattle_framework_json")
@@ -81,22 +83,22 @@ local_path_override(
 )
 ```
 
-A hand-built app can also use the unofficial community registry [Rattle on Legs](https://rattle.onle.gs). Put these lines in `.bazelrc`. Keep the registry first, then the Bazel Central Registry, because Bazel looks there for modules that the first registry does not have, such as `rules_cc`:
+## How do I add a library from the community registry?
+
+A hand-built app can also use the unofficial community registry [Rattle on Legs](https://rattle.onle.gs). Bazel reads registries in the order you list them. Put the community registry first, then the Bazel Central Registry, because Bazel looks in the second registry for modules that the first registry does not have, such as `rules_cc`. Put these lines in `.bazelrc`.
 
 ```
 common --registry=https://rattle.onle.gs
 common --registry=https://bcr.bazel.build
 ```
 
-Then add the library by name in `MODULE.bazel`. Use `bazel_dep(name = "rattle_framework_<library>")`, and use the version listed on that library's registry page. For the JSON library, that looks like this, with the version from its registry page:
+Then add the library by name in `MODULE.bazel`. Use `bazel_dep(name = "rattle_framework_<library>")`, and use the version listed on that library's registry page. For the JSON library, the line uses the module name `rattle_framework_json` and the version from that library's registry page. Add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`.
 
 ```
 bazel_dep(name = "rattle_framework_json", version = "VERSION")
 ```
 
-Add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`.
-
-Rattle itself is in no registry. Your app still needs a checkout of Rattle, and this in `MODULE.bazel`:
+Rattle itself is in no registry. Your app still needs a checkout of Rattle, and a root `local_path_override` for `rattle` in `MODULE.bazel`.
 
 ```
 bazel_dep(name = "rattle")
