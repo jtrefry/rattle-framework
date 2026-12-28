@@ -92,7 +92,7 @@ common --registry=https://rattle.onle.gs
 common --registry=https://bcr.bazel.build
 ```
 
-Then add the library by name in `MODULE.bazel`. Use `bazel_dep(name = "rattle_framework_<library>")`, and use the version listed on that library's registry page. For the JSON library, the line uses the module name `rattle_framework_json` and the version from that library's registry page. Add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`.
+Then add the library by name in `MODULE.bazel`. Use the module name from that library's registry page, and use the version listed on that page. For the JSON library, the line uses the module name `rattle_framework_json` and the version from that library's registry page. Add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`.
 
 ```
 bazel_dep(name = "rattle_framework_json", version = "VERSION")
