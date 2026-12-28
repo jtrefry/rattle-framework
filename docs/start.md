@@ -88,7 +88,7 @@ local_path_override(
 A hand-built app can also use an unofficial community registry. You can get a listed library from any of the following registries.
 
 - [Rattle on Legs](https://rattle.onle.gs)
-- [maraca.dev](https://maraca.dev/bcr), at the Bazel registry URL `https://maraca.dev/bcr`
+- [maraca.dev](https://maraca.dev), at the Bazel registry URL `https://maraca.dev/bcr`
 
 Use one of these registries. Bazel reads registries in the order you list them. Put the unofficial registry first, then the Bazel Central Registry, because Bazel looks in the second registry for modules that the first registry does not have, such as `rules_cc`. For Rattle on Legs, put these lines in `.bazelrc`.
 
