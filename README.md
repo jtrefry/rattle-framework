@@ -45,7 +45,7 @@ python3 rattle-framework/scripts/app.py new my-app --web
 cd my-app && bazel test //...
 ```
 
-[Start an app](docs/start.md) explains what is in the app, how to add features such as sign-in and data storage, and how a hand-built app can clone a library or use either unofficial community registry.
+[Start an app](docs/start.md) explains what is in the app, how to add features such as sign-in and data storage, and how a hand-built app can clone a library or use an unofficial community registry. The registries are listed in [How do I add a library from a community registry?](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md#how-do-i-add-a-library-from-a-community-registry).
 
 | You are building | Option | Framework |
 |---|---|---|

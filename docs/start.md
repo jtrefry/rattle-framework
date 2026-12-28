@@ -4,7 +4,7 @@
 
 A script creates your app. It makes a folder with a small app that already works, and it adds the compiler and the libraries to that folder. Your app is one git repository. Each library is a git submodule inside it.
 
-Apps created with rattle-framework use this script and those submodules. If you set up an app by hand, you can clone a library, or you can get a listed library from either unofficial community registry. Those two ways are later on this page.
+Apps created with rattle-framework use this script and those submodules. If you set up an app by hand, you can clone a library, or you can get a listed library from an unofficial community registry. Those two ways are later on this page. The registries are listed in [How do I add a library from a community registry?](#how-do-i-add-a-library-from-a-community-registry).
 
 ## Why is there a script?
 
@@ -120,4 +120,4 @@ local_path_override(
 )
 ```
 
-Both registries are unofficial, and not every library may be listed yet. [The map](dependencies.md) lists every library.
+These registries are unofficial, and not every library may be listed yet. [The map](dependencies.md) lists every library.
