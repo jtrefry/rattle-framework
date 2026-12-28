@@ -8,6 +8,13 @@ These are the rules for every framework and library repo. Each repo also has its
 - Keep each library small. Do not add a dependency that is not in `graph.json`.
 - Every change needs tests. If only the tests need a library, list it in `test_deps`.
 - Every library is proven never to panic. Never remove `#![never_panics]`, and never use `proved = False` outside tests.
+- **Say in a contract what a public function returns.** Never panicking is only half of the promise. `ensures` says what comes back, and when an error comes back instead. `hex::decode` in `rattle-framework-base` is a short model. The words that a contract uses are in `specs/`, and the proofs are in `proofs/`.
+- **Finish every proof.** Never leave out a case or weaken a contract so that it builds. If the proof can't follow the code, write the code more simply. For example, a proof knows nothing about `==` on text, but it can follow `match` and `strip_prefix`.
+- Do not write a contract that is true whatever the function does. If a function only reads, writes or waits, test it instead.
+- **Check that a new test can fail.** Take the fix out, and the test has to fail. Do the same for a contract: put a mistake into the function, and the build has to refuse it.
+- When you fix a mistake, look for the same one in the other libraries. Two libraries that open connections both tried only the first address of a host.
+- When a contract is new or changes, say so in the library's `README.md`, under "Know what the proof covers".
+- If `proofs/` or `specs/` is about the library itself, its examples get the files that an app has, from `examples/common`.
 - Do not put a copyright notice on our own files. Start a file with `SPDX-License-Identifier: MIT`. If we use code from another project, keep its notice, and add one if it is missing.
 - Do not build features that need TLS. Describe them in [docs/plans/tls.md](docs/plans/tls.md).
 - Work on a branch, and open a pull request. Publish only from `main`, after the pull request is merged.
