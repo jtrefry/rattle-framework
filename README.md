@@ -37,7 +37,7 @@ This repo is the best place to start. It explains how everything fits together, 
 
 ## Start here
 
-On x86-64 Linux, with `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`:
+The script creates a small app that already works, with tests. You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. Clone this repository, create the app, and run its tests.
 
 ```sh
 git clone https://github.com/jtrefry/rattle-framework
@@ -45,7 +45,7 @@ python3 rattle-framework/scripts/app.py new my-app --web
 cd my-app && bazel test //...
 ```
 
-This creates a small app that already works, with tests. [Start an app](docs/start.md) explains what is in it and how to add features such as sign-in and data storage.
+[Start an app](docs/start.md) explains what is in the app, how to add features such as sign-in and data storage, and how a hand-built app can clone a library or use either unofficial community registry.
 
 | You are building | Option | Framework |
 |---|---|---|
