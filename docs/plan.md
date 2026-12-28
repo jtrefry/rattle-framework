@@ -1,14 +1,16 @@
-# The plan, up to 1.0
+# The plan
 
 ## Where we are
 
-Most of the work is done. The code has been split into small libraries, both frameworks use them, and a script creates new apps. What is left is moving our showcase game to the new libraries, and testing everything together before version 1.0.
+Rattle is a research preview. The code has been split into small libraries, both frameworks use them, a script creates new apps, and [Rattle Trail](https://github.com/jtrefry/rattle-trail) uses the new libraries.
+
+A framework version 1.0 waits until Anthropic releases a 1.0 version of Rattle. Future Rattle versions are not guaranteed.
 
 [What you can use today](features.md) lists what works. [The design](design.md) explains the decisions behind it.
 
 ## Why we do it in this order
 
-We started with the libraries at the bottom and worked up, because each library needs the ones below it. After every step, all repos still build and pass their tests. Breaking changes are made now, before 1.0, because after 1.0 other people's apps will depend on what is here.
+We started with the libraries at the bottom and worked up, because each library needs the ones below it. After every step, all repos still build and pass their tests. An update can still include breaking changes, because this is a research preview.
 
 ## The steps
 
@@ -22,16 +24,13 @@ We started with the libraries at the bottom and worked up, because each library 
 | 6 | Create the data storage libraries and background jobs | Done |
 | 7 | Reduce both frameworks to what only they need | Done |
 | 8 | Write the script that creates an app and manages its libraries | Done |
-| 9 | Move [Rattle Trail](https://github.com/jtrefry/rattle-trail) to the new libraries | Next |
+| 9 | Move [Rattle Trail](https://github.com/jtrefry/rattle-trail) to the new libraries | Done |
 | 10 | Add email and file uploads | Done |
-| 11 | Release version 1.0 | |
 
-## When is 1.0 ready?
+## What we check
 
 - Every library on [the map](dependencies.md) is finished and proven, except those that [wait for TLS](plans/tls.md).
 - An AI agent can build three apps using only our public documentation: an API with PostgreSQL, a website with sign-in, and an app that combines both. If the agent gets stuck, we fix the documentation or the error message, not the instructions we gave the agent.
-
-After 1.0 we can still add libraries and features, but we will not break existing apps.
 
 ## How we tested the design
 

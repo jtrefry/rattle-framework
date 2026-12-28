@@ -42,7 +42,7 @@ You can delete the first clone of `rattle-framework` afterwards. Your app has it
 | `python3 libs/rattle-framework/scripts/app.py update` | Updates all libraries to the newest versions that were tested together |
 | `python3 libs/rattle-framework/scripts/app.py check` | Checks that everything is in place, and tells you how to fix what is not |
 
-Before version 1.0, an update can include breaking changes. The pull requests of each library describe them.
+An update can include breaking changes. The pull requests of each library describe them.
 
 ## Clone an app that already exists
 
