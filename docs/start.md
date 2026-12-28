@@ -6,7 +6,9 @@ A script creates your app. It makes a folder with a small app that already works
 
 ## Why there is a script
 
-Rattle does not have a package registry yet, so there is no command like `npm install`. An app has to list every library it uses, including the ones that those libraries need, in versions that work together. The script does this for you, and it uses versions that we have tested together.
+An app has to list every library it uses, including the ones that those libraries need, in versions that work together. The script does this for you, and it uses versions that we have tested together.
+
+Apps created with rattle-framework still use the script and git submodules. A hand-built app can clone a library, or get a listed library from the unofficial community registry. Those two ways are later on this page.
 
 ## Create your app
 
@@ -66,3 +68,42 @@ my-app/
   proofs/Lib.antt     helps the compiler prove that your code cannot panic
   libs/               the compiler and the libraries, as git submodules
 ```
+
+## Add a library to an app you set up by hand
+
+A hand-built app can clone the library and point Bazel at that folder. Put the compiler and the libraries next to each other. For the JSON library, add this to `MODULE.bazel`, and add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`:
+
+```
+bazel_dep(name = "rattle_framework_json")
+local_path_override(
+    module_name = "rattle_framework_json",
+    path = "../rattle-framework-json",
+)
+```
+
+A hand-built app can also use the unofficial community registry [Rattle on Legs](https://rattle.onle.gs). Put these lines in `.bazelrc`. Keep the registry first, then the Bazel Central Registry, because Bazel looks there for modules that the first registry does not have, such as `rules_cc`:
+
+```
+common --registry=https://rattle.onle.gs
+common --registry=https://bcr.bazel.build
+```
+
+Then add the library by name in `MODULE.bazel`. Use `bazel_dep(name = "rattle_framework_<library>")`, and use the version listed on that library's registry page. For the JSON library, that looks like this, with the version from its registry page:
+
+```
+bazel_dep(name = "rattle_framework_json", version = "VERSION")
+```
+
+Add `@rattle_framework_json//:json` to the `deps` in `BUILD.bazel`.
+
+Rattle itself is in no registry. Your app still needs a checkout of Rattle, and this in `MODULE.bazel`:
+
+```
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",
+)
+```
+
+The registry is unofficial, and not every library may be listed yet. [The map](dependencies.md) lists every library.
