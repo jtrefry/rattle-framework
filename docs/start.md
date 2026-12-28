@@ -85,14 +85,19 @@ local_path_override(
 
 ## How do I add a library from a community registry?
 
-A hand-built app can also use an unofficial community registry. Two of them list these libraries: [Rattle on Legs](https://rattle.onle.gs), and maraca.dev at the Bazel registry URL [https://maraca.dev/bcr](https://maraca.dev/bcr). Use one of those two registries. Bazel reads registries in the order you list them. Put the unofficial registry first, then the Bazel Central Registry, because Bazel looks in the second registry for modules that the first registry does not have, such as `rules_cc`. For Rattle on Legs, put these lines in `.bazelrc`.
+A hand-built app can also use an unofficial community registry. You can get a listed library from any of the following registries.
+
+- [Rattle on Legs](https://rattle.onle.gs)
+- [maraca.dev](https://maraca.dev/bcr), at the Bazel registry URL `https://maraca.dev/bcr`
+
+Use one of these registries. Bazel reads registries in the order you list them. Put the unofficial registry first, then the Bazel Central Registry, because Bazel looks in the second registry for modules that the first registry does not have, such as `rules_cc`. For Rattle on Legs, put these lines in `.bazelrc`.
 
 ```
 common --registry=https://rattle.onle.gs
 common --registry=https://bcr.bazel.build
 ```
 
-For maraca.dev, put these lines in `.bazelrc` instead.
+For maraca.dev, put these lines in `.bazelrc`.
 
 ```
 common --registry=https://maraca.dev/bcr
