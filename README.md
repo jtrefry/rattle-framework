@@ -96,7 +96,7 @@ Each library does one job, so your app includes only what it uses. For example, 
 6. **Easy to test, and proven never to panic,** which is Rattle's word for a crash caused by a coding mistake.
 7. **Features that need TLS wait** until Rattle supports it.
 
-[The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) shows what is left before version 1.0.
+[The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) records the work that is done.
 
 ## See it in a real game
 

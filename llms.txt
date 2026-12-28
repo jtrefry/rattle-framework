@@ -27,7 +27,7 @@ Each framework has its own rules:
 
 - [Goals](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/goals.md): read this first, for a change in any of the repos
 - [Dependencies](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/dependencies.md): which library may depend on which, and the rules
-- [Plan](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plan.md): what is done and what is left before 1.0
+- [Plan](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plan.md): what is done, and that a framework 1.0 waits on Rattle 1.0
 - [Design](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/design.md): the main decisions, and the reasons for them
 - [Rules for agents](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/AGENTS.md)
 
