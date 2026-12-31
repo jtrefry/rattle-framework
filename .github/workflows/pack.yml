@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: MIT
+
+# Pack every library and test the archives. Nothing is tagged or released.
+# A person starts this by hand: Actions, Pack a release, Run workflow.
+# publish stays a separate step, after a person has read the result.
+name: Pack a release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Pack and test
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tiny
+          POSTGRES_PASSWORD: tiny
+          POSTGRES_DB: tiny
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tiny" --health-interval 2s
+          --health-timeout 2s --health-retries 30
+    steps:
+      - name: Check out rattle-framework
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Bazelisk
+        env:
+          BAZELISK_SHA256: fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+          echo "${BAZELISK_SHA256}  $HOME/bin/bazel" | sha256sum -c
+          chmod +x "$HOME/bin/bazel"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/bazel" --version
+
+      - name: Read the Rattle pin
+        id: rattle
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          rattle = json.load(open("versions.json"))["rattle"]
+          print(f"commit={rattle['commit']}")
+          print(f"compiler={rattle['compiler']}")
+          print(f"sha256={rattle['sha256']}")
+          PY
+
+      - name: Check out Rattle
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: anthropics/rattle
+          ref: ${{ steps.rattle.outputs.commit }}
+          path: packed/rattle
+
+      - name: Install the prebuilt compiler
+        env:
+          COMPILER: ${{ steps.rattle.outputs.compiler }}
+          COMPILER_SHA256: ${{ steps.rattle.outputs.sha256 }}
+        run: |
+          mkdir -p packed/rattle/rattle/build
+          curl -fsSL -o packed/rattle/rattle/build/rattle "$COMPILER"
+          echo "${COMPILER_SHA256}  packed/rattle/rattle/build/rattle" | sha256sum -c
+          chmod +x packed/rattle/rattle/build/rattle
+
+      - name: Pack every library
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release.py pack packed
+
+      - name: Use the Bazel that the try project names
+        run: cd packed/try && bazel --version
+
+      - name: Test the packed libraries
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: tiny
+          PGPASSWORD: tiny
+          PGDATABASE: tiny
+        run: cd packed/try && bazel test //... --test_output=errors
+
+      - name: Keep the archives and the list of what was packed
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: packed-release
+          path: |
+            packed/release.json
+            packed/*.tar.gz
+          if-no-files-found: error
