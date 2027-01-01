@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Release the libraries, for registries such as https://rattle.onle.gs.
 
+    release.py ready                       stop unless every library is ready to pack
     release.py pack FOLDER [LIBRARY...]    make the archives from every library's main
     release.py publish FOLDER              release what is in FOLDER, on GitHub
 
@@ -147,6 +148,40 @@ test_suite(
     write(folder / "try/main.rt", f"#![dialect(Rust)]\n#![never_panics]\n\n{uses}\nfn main() {{}}\n")
 
 
+def ready_problems(mains, found):
+    """What stops a pack of every library: mixed versions, missing notes, or pins that moved."""
+    wrong = []
+    versions = sorted({own for own, _asked in found.values() if own})
+    if any(own is None for own, _asked in found.values()):
+        wrong.append("every library MODULE.bazel needs a version such as 1.2.3")
+    elif len(versions) != 1:
+        listed = ", ".join(f"{name} {found[name][0]}" for name in sorted(found))
+        wrong.append(f"every library main needs the same version: {listed}")
+    version = versions[0] if len(versions) == 1 else None
+    if version and not (HERE / f"docs/releases/{version}.md").is_file():
+        wrong.append(f"docs/releases has no page for {version}. Every release links to it.")
+    pins = json.loads((HERE / "versions.json").read_text()).get("libraries") or {}
+    for name in sorted(mains):
+        pin = pins.get(name)
+        if pin != mains[name]:
+            have = pin[:7] if pin else "nothing"
+            wrong.append(f"{name} main is {mains[name][:7]}, and versions.json has {have}")
+    return wrong
+
+
+def ready():
+    """Stop unless every library main is ready for Pack a release."""
+    names = in_order(list(repos()))
+    with tempfile.TemporaryDirectory() as scratch, ThreadPoolExecutor(8) as pool:
+        clones = dict(zip(names, pool.map(lambda name: clone(name, scratch), names)))
+        mains = {name: run("git", "-C", str(clones[name]), "rev-parse", "main") for name in names}
+        found = {name: declared(run("git", "-C", str(clones[name]), "show", "main:MODULE.bazel")) for name in names}
+        wrong = ready_problems(mains, found)
+        if wrong:
+            sys.exit("\n".join(wrong))
+        print(f"every library main is {found[names[0]][0]}, docs/releases has that page, and versions.json matches those commits")
+
+
 def pack(folder, names):
     if folder.exists() and any(one.name != "rattle" for one in folder.iterdir()):
         sys.exit(f"{folder} has files already. Name a new folder.")
@@ -162,7 +197,10 @@ def pack(folder, names):
         fresh = [name for name in names if not old[name]]
         checked = dict(zip(fresh, pool.map(lambda name: versions.problem(versions.checks(name, commits[name])), fresh)))
         found = {name: declared(modules[name]) for name in names}
+        main_found = {name: declared(run("git", "-C", str(clones[name]), "show", "main:MODULE.bazel")) for name in names}
         wrong = misfits(found) + [f"{name} {commits[name][:7]} {why}" for name, why in checked.items() if why]
+        if set(names) == set(repos()):
+            wrong += ready_problems(mains, main_found)
         if not fresh:
             wrong.append("Every one of these is released already. To release a change, give the library a new version first.")
         if wrong:
@@ -232,7 +270,9 @@ def publish(folder):
 
 if __name__ == "__main__":
     command, *rest = sys.argv[1:] or [""]
-    if command == "pack" and rest:
+    if command == "ready" and not rest:
+        ready()
+    elif command == "pack" and rest:
         known = repos()
         for name in rest[1:]:
             if name not in known:

@@ -127,6 +127,38 @@ class Release(unittest.TestCase):
         for asked, has, answer in [("0.3.0", "0.3.0", True), ("0.3.0", "0.3.1", True), ("0.3.1", "0.3.0", False), ("0.3.0", "0.4.0", False), ("", "0.3.0", False)]:
             self.assertEqual(release.fits(asked, has), answer, (asked, has))
 
+    def framework(self, version, pins):
+        (self.home / "docs/releases").mkdir(parents=True)
+        (self.home / "docs/releases" / f"{version}.md").write_text("notes\n")
+        (self.home / "versions.json").write_text(json.dumps({"libraries": pins}) + "\n")
+
+    def test_ready_stops_unless_versions_notes_and_pins_match(self):
+        graph = {BASE: set(), HTTP: {BASE}}
+        pins = {BASE: self.commit(BASE), HTTP: self.commit(HTTP)}
+        self.framework("0.3.0", pins)
+        with mock.patch.object(release, "HERE", self.home), mock.patch.object(release, "repos", lambda: graph):
+            said = self.quietly(release.ready)
+            self.assertIn("every library main is 0.3.0", said)
+            self.repo(HTTP, module(HTTP, "0.3.1", 'bazel_dep(name = "rattle_framework_base", version = "0.3.0")\n'))
+            pins = {BASE: self.commit(BASE), HTTP: self.commit(HTTP)}
+            (self.home / "versions.json").write_text(json.dumps({"libraries": pins}) + "\n")
+            self.assertIn("every library main needs the same version", self.refused(release.ready))
+            self.repo(HTTP, module(HTTP, "0.3.0", 'bazel_dep(name = "rattle_framework_base", version = "0.3.0")\n'))
+            pins = {BASE: self.commit(BASE), HTTP: self.commit(HTTP)}
+            (self.home / "versions.json").write_text(json.dumps({"libraries": pins}) + "\n")
+            (self.home / "docs/releases/0.3.0.md").unlink()
+            self.assertIn("docs/releases has no page", self.refused(release.ready))
+            (self.home / "docs/releases/0.3.0.md").write_text("notes\n")
+            (self.home / "versions.json").write_text(json.dumps({"libraries": {BASE: pins[BASE], HTTP: "0" * 40}}) + "\n")
+            self.assertIn("versions.json has 0000000", self.refused(release.ready))
+
+    def test_pack_of_every_library_stops_before_the_archives(self):
+        graph = {BASE: set(), HTTP: {BASE}}
+        self.framework("0.3.0", {BASE: self.commit(BASE), HTTP: "0" * 40})
+        with mock.patch.object(release, "HERE", self.home), mock.patch.object(release, "repos", lambda: graph):
+            self.assertIn("versions.json has 0000000", self.refused(release.pack, self.out, []))
+        self.assertFalse((self.out / "release.json").exists())
+
     def test_publish_refuses_when_main_or_a_file_has_changed(self):
         self.quietly(release.pack, self.out, [HTTP])
         path = self.out / "rattle_framework_http-0.3.0.tar.gz"
