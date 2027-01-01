@@ -6,11 +6,13 @@ There are two frameworks: [rattle-framework-web](https://github.com/jtrefry/ratt
 
 ## Why it is built this way
 
-AI agents now write a lot of code, and they write it faster than people can review it. Most of it is fine. The problems are usually small things that were forgotten: a route that never checks who is calling, text that is not escaped, an index that is out of range.
+An AI agent can write an application faster than a person can read it, and the most serious mistakes are often omissions. You can read every line of a handler and still not notice that it never asks who is calling.
 
-People miss those things in review too. So these frameworks let the compiler find them. [Rattle](https://github.com/anthropics/rattle) can prove that a program never crashes from a coding mistake, and the frameworks use its type system to make sure that every route checks its caller.
+So these frameworks let the compiler look for those mistakes. [Rattle](https://github.com/anthropics/rattle) can prove that a program never crashes from a coding mistake, and the frameworks use its type system to make sure that every route identifies its caller, unless the route is marked `public`.
 
-Small libraries support the same idea. The less code an app contains, the less there is to review, to attack, and to go wrong.
+Building with AI also costs money, first for the tokens that write an app and then for hosting it. The libraries here are already built and tested, so an agent doesn't have to write sign-in or data storage again for every app. Rattle compiles to machine code, which can lower the cost of hosting.
+
+An app includes only the libraries it uses. That keeps it small, and leaves less code to review and less to attack.
 
 The seven goals below follow from this. Please read them before you change any of these repos. If your change conflicts with a goal, stop and ask first.
 
