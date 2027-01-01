@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="Rattle Framework: Pages, APIs, and small libraries. How they all fit together. The picture is of Dreamveil, a violet rattlesnake in the morning mist.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="Rattle Framework: Websites and APIs, written in Rattle. The picture is of Dreamveil, a violet rattlesnake in the morning mist.">
 </p>
 
 <h1 align="center">Rattle Framework</h1>
 
 <p align="center">
-  <b>Pages, APIs, and small libraries. How they all fit together.</b><br>
-  The goals and the map of an open source web and API framework for <a href="https://github.com/anthropics/rattle">Rattle</a>, designed for building with AI coding agents.
+  An open source foundation for websites and APIs, designed for building with AI coding agents.<br>
+  It is written in <a href="https://github.com/anthropics/rattle">Rattle</a>, a research language from Anthropic that closely resembles Rust.
 </p>
 
 <p align="center">
@@ -19,19 +19,33 @@
   <a href="docs/start.md">Start an app</a> · <a href="docs/features.md">What you can use today</a> · <a href="docs/dependencies.md">The map</a> · <a href="docs/goals.md">The goals</a> · <a href="docs/plan.md">The plan</a> · <a href="llms.txt">For AI agents</a>
 </p>
 
+## The problem
+
+- An AI agent can write an application faster than a person can read it.
+- The most serious mistakes are often omissions. You can read every line of a handler and still not notice that it never asks who is calling.
+- Teams tend to choose the language they already know, even when it costs more to run.
+- Without a framework, an agent writes sign-in and data storage again for every application. You pay for those tokens, and then you have to review and maintain the result.
+
+## The solution
+
+- Every route requires a known caller by default. If a handler doesn't identify who is calling, the application won't compile. Pages meant for everyone, such as a home page, are marked `public`, which also makes them easy to find in a review.
+- The compiler also proves that your code never panics, which is Rattle's word for a crash caused by a coding mistake. An out-of-range index is found during the build and not by a customer.
+- When an agent writes the code, you are free to choose a language for how well it runs. Like Rust, Rattle compiles to machine code.
+- The source is open to everyone. When someone makes a library safer, faster or more reliable, every application built on it can benefit.
+
+What your application should do, and who may see each record, is still for you to decide. The framework leaves you more time to get that right.
+
+## Where you save money
+
+When you build with AI, you pay for the tokens that write your application, and then you pay every month to host it. Rattle Framework is designed to reduce both bills.
+
+- **Tokens:** Sign-in, data storage, background jobs, email and file uploads are already built and tested. Your agent doesn't have to write or debug them, so your tokens go toward the idea you set out to build.
+- **Hosting:** Node.js and Python applications run on top of a language runtime, which takes memory and processor time of its own. Rattle compiles to machine code, so your application can do the same work on a smaller, cheaper server. The game server behind [Rattle Trail](https://rattletrail.com), a multiplayer 3D game, is a single program of about 3 MB.
+- **Maintenance:** When a library is improved, you [update it with one command](docs/start.md#how-do-i-add-remove-and-update-libraries). You don't have to pay an agent to make the same fix in your own copy.
+
 ## The design
 
-There are two frameworks: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites and [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. Both are built from the same small libraries. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs.
-
-Everything is written in [Rattle](https://github.com/anthropics/rattle), Anthropic's research language. It looks like Rust, and its compiler can prove things about your code.
-
-## Why it is built this way
-
-AI agents write code faster than people can review it, and they make the same small mistakes that people do: a route that never checks who is calling, text that is not escaped, an index that is out of range.
-
-These frameworks let the compiler find those mistakes. If a route does not check who is calling, the app does not compile. If a handler could crash on unexpected input, the app does not compile either. The agent reads the error, fixes the code, and tries again before you ever see it.
-
-The libraries are small for a similar reason. The less code your app contains, the less there is to review, to attack, and to go wrong.
+There are two frameworks: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites and [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. Both are built from the same small libraries, which are designed and tested together. Each library does one job, such as sessions, email or PostgreSQL, and you add only the ones your app needs. That keeps your app small, and leaves less code to review and less to attack.
 
 This repo is the best place to start. It explains how everything fits together, and it has a script that creates a new app for you.
 
@@ -93,7 +107,7 @@ Each library does one job, so your app includes only what it uses. For example, 
 3. **Two frameworks that share the same libraries.** Build websites, APIs, or both.
 4. **Everything a typical app needs,** from sign-in to background jobs.
 5. **Built for AI agents, and easy for people to read.**
-6. **Easy to test, and proven never to panic,** which is Rattle's word for a crash caused by a coding mistake.
+6. **Easy to test, and proven never to panic.**
 7. **Features that need TLS wait** until Rattle supports it.
 
 [The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) records the work that is done.
