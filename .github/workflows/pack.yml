@@ -2,10 +2,10 @@
 
 # Pack every library and test the archives. Nothing is tagged or released.
 # A person starts this by hand: Actions, Pack a release, Run workflow.
-# The job first stops unless every library main has the same version,
-# docs/releases has the page for that version, and versions.json matches
-# those library commits. publish stays a separate step, after a person has
-# read the result.
+# The job first stops unless the versions on every library main share their
+# first two numbers, docs/releases has a page for each version, and
+# versions.json matches those library commits. publish stays a separate step,
+# after a person has read the result.
 name: Pack a release
 
 on:

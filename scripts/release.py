@@ -149,17 +149,16 @@ test_suite(
 
 
 def ready_problems(mains, found):
-    """What stops a pack of every library: mixed versions, missing notes, or pins that moved."""
+    """What stops a pack of every library: versions that do not go together, missing notes, or pins that moved."""
     wrong = []
     versions = sorted({own for own, _asked in found.values() if own})
     if any(own is None for own, _asked in found.values()):
         wrong.append("every library MODULE.bazel needs a version such as 1.2.3")
-    elif len(versions) != 1:
+    # A small repair gives one library a version of its own, such as 0.4.1 beside 0.4.0.
+    if len({version.rpartition(".")[0] for version in versions}) > 1:
         listed = ", ".join(f"{name} {found[name][0]}" for name in sorted(found))
-        wrong.append(f"every library main needs the same version: {listed}")
-    version = versions[0] if len(versions) == 1 else None
-    if version and not (HERE / f"docs/releases/{version}.md").is_file():
-        wrong.append(f"docs/releases has no page for {version}. Every release links to it.")
+        wrong.append(f"every library main needs the same first two numbers in its version: {listed}")
+    wrong += [f"docs/releases has no page for {version}. Every release links to it." for version in versions if not (HERE / f"docs/releases/{version}.md").is_file()]
     pins = json.loads((HERE / "versions.json").read_text()).get("libraries") or {}
     for name in sorted(mains):
         pin = pins.get(name)
@@ -179,7 +178,8 @@ def ready():
         wrong = ready_problems(mains, found)
         if wrong:
             sys.exit("\n".join(wrong))
-        print(f"every library main is {found[names[0]][0]}, docs/releases has that page, and versions.json matches those commits")
+        all_versions = " or ".join(sorted({own for own, _asked in found.values()}))
+        print(f"every library main is {all_versions}, docs/releases has the pages, and versions.json matches those commits")
 
 
 def pack(folder, names):

@@ -139,10 +139,10 @@ class Release(unittest.TestCase):
         with mock.patch.object(release, "HERE", self.home), mock.patch.object(release, "repos", lambda: graph):
             said = self.quietly(release.ready)
             self.assertIn("every library main is 0.3.0", said)
-            self.repo(HTTP, module(HTTP, "0.3.1", 'bazel_dep(name = "rattle_framework_base", version = "0.3.0")\n'))
+            self.repo(HTTP, module(HTTP, "0.4.0", 'bazel_dep(name = "rattle_framework_base", version = "0.3.0")\n'))
             pins = {BASE: self.commit(BASE), HTTP: self.commit(HTTP)}
             (self.home / "versions.json").write_text(json.dumps({"libraries": pins}) + "\n")
-            self.assertIn("every library main needs the same version", self.refused(release.ready))
+            self.assertIn("every library main needs the same first two numbers", self.refused(release.ready))
             self.repo(HTTP, module(HTTP, "0.3.0", 'bazel_dep(name = "rattle_framework_base", version = "0.3.0")\n'))
             pins = {BASE: self.commit(BASE), HTTP: self.commit(HTTP)}
             (self.home / "versions.json").write_text(json.dumps({"libraries": pins}) + "\n")
@@ -151,6 +151,18 @@ class Release(unittest.TestCase):
             (self.home / "docs/releases/0.3.0.md").write_text("notes\n")
             (self.home / "versions.json").write_text(json.dumps({"libraries": {BASE: pins[BASE], HTTP: "0" * 40}}) + "\n")
             self.assertIn("versions.json has 0000000", self.refused(release.ready))
+
+    def test_a_repair_of_one_library_can_be_packed_with_all_of_them(self):
+        graph = {BASE: set(), HTTP: {BASE}}
+        self.git(BASE, "tag", "v0.3.0")
+        self.git(HTTP, "tag", "v0.3.0")
+        self.repo(HTTP, module(HTTP, "0.3.1", 'bazel_dep(name = "rattle_framework_base", version = "0.3.0")\n'))
+        self.framework("0.3.0", {BASE: self.commit(BASE), HTTP: self.commit(HTTP)})
+        with mock.patch.object(release, "HERE", self.home), mock.patch.object(release, "repos", lambda: graph), mock.patch.object(release, "write_try"):
+            self.assertEqual(self.refused(release.ready), "docs/releases has no page for 0.3.1. Every release links to it.")
+            (self.home / "docs/releases/0.3.1.md").write_text("notes\n")
+            self.assertIn("every library main is 0.3.0 or 0.3.1", self.quietly(release.ready))
+            self.assertIn("2 libraries are packed, 1 of them new", self.quietly(release.pack, self.out, []))
 
     def test_pack_of_every_library_stops_before_the_archives(self):
         graph = {BASE: set(), HTTP: {BASE}}
