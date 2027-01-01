@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+
+# Publish every library that has a new version to maraca.dev, one at a time.
+# A person starts this by hand: Actions, Publish libraries to maraca, Run workflow.
+# scripts/maraca.py says what it checks first, and when it tries again. If it
+# stops, start it again: it skips what maraca.dev has already. It does not
+# create a tag or a GitHub release.
+name: Publish libraries to maraca
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: maraca-publish-libraries
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish library seeds in dependency order
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out rattle-framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Publish each library that is not already at its MODULE.bazel version
+        env:
+          LIBRARY_ACTIONS_TOKEN: ${{ secrets.LIBRARY_ACTIONS_TOKEN }}
+        run: python3 -u scripts/maraca.py publish

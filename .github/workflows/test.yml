@@ -44,6 +44,9 @@ jobs:
       - name: Test the script that releases the libraries
         run: python3 scripts/release_test.py
 
+      - name: Test the script that publishes the libraries to maraca.dev
+        run: python3 scripts/maraca_test.py
+
       - name: Check that we put no copyright notice of our own on anything
         run: |
           if git grep -nIiE 'copyright.*james [t]refry'; then exit 1; fi
