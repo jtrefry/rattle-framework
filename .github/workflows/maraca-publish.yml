@@ -1,0 +1,187 @@
+# SPDX-License-Identifier: MIT
+
+# Publish every library seed to maraca.dev, one library at a time.
+# A person starts this by hand: Actions, Publish libraries to maraca, Run workflow.
+# The job reads each library MODULE.bazel version from public main, reads the
+# live maraca version, skips a seed already at that version, and starts that
+# library's Publish to maraca workflow. It stops on the first failure and
+# prints the run URL. It does not create a tag or a GitHub release.
+name: Publish libraries to maraca
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: maraca-publish-libraries
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish library seeds in dependency order
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Publish each library that is not already at its MODULE.bazel version
+        env:
+          LIBRARY_ACTIONS_TOKEN: ${{ secrets.LIBRARY_ACTIONS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LIBRARY_ACTIONS_TOKEN}" ]; then
+            echo "LIBRARY_ACTIONS_TOKEN is missing"
+            exit 1
+          fi
+          echo "::add-mask::${LIBRARY_ACTIONS_TOKEN}"
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import time
+          import urllib.error
+          import urllib.request
+
+          TOKEN = os.environ["LIBRARY_ACTIONS_TOKEN"]
+          ORDER = [
+              "base",
+              "crypto",
+              "gzip",
+              "html",
+              "json",
+              "http",
+              "email",
+              "postgres",
+              "passkey",
+              "store",
+              "jobs",
+              "store-files",
+              "store-postgres",
+              "axum",
+              "rate-limit",
+              "websocket",
+              "session",
+              "typescript",
+              "upload",
+              "api",
+              "web",
+          ]
+
+          def seed_name(lib):
+              return "rattle_framework_" + lib.replace("-", "_")
+
+          def repo_name(lib):
+              return "rattle-framework-" + lib
+
+          def fetch(url, headers=None, method="GET", body=None, ok=(200,)):
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as resp:
+                      raw = resp.read().decode()
+                      if resp.status not in ok:
+                          raise SystemExit(f"{method} {url} returned HTTP {resp.status}")
+                      return resp.status, raw
+              except urllib.error.HTTPError as err:
+                  raw = err.read().decode()
+                  if err.code in ok:
+                      return err.code, raw
+                  raise SystemExit(f"{method} {url} returned HTTP {err.code}")
+
+          def module_version(lib):
+              url = f"https://raw.githubusercontent.com/jtrefry/{repo_name(lib)}/main/MODULE.bazel"
+              _, text = fetch(url)
+              match = re.search(r'module\(\s*name\s*=\s*"([^"]+)"\s*,\s*version\s*=\s*"([^"]+)"', text)
+              if not match:
+                  raise SystemExit(f"{lib} MODULE.bazel is missing name and version")
+              return match.group(2)
+
+          def live_version(seed):
+              import subprocess
+              fetched = subprocess.run(
+                  ["curl", "-sS", "-o", "/tmp/maraca-seed.json", "-w", "%{http_code}", f"https://maraca.dev/api/v1/seeds/{seed}"],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+              )
+              code = fetched.stdout.strip()
+              if code == "404":
+                  return ""
+              if code != "200":
+                  raise SystemExit(f"maraca {seed} returned HTTP {code}")
+              return json.loads(open("/tmp/maraca-seed.json", encoding="utf-8").read()).get("latest_version") or ""
+
+          def gh(method, path, body=None, ok=(200,)):
+              headers = {
+                  "Authorization": f"Bearer {TOKEN}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "rattle-framework-maraca-publish",
+              }
+              if body is not None:
+                  headers["Content-Type"] = "application/json"
+              return fetch("https://api.github.com" + path, headers=headers, method=method, body=body, ok=ok)
+
+          def latest_run(lib, not_before):
+              path = (
+                  f"/repos/jtrefry/{repo_name(lib)}/actions/workflows/maraca-publish.yml/runs"
+                  "?event=workflow_dispatch&per_page=10"
+              )
+              for _ in range(30):
+                  _, raw = gh("GET", path)
+                  runs = json.loads(raw).get("workflow_runs") or []
+                  for run in runs:
+                      created = run.get("created_at") or ""
+                      if created >= not_before:
+                          return run
+                  time.sleep(2)
+              raise SystemExit(f"could not find the {lib} publish run after dispatch")
+
+          def wait_for(lib, run):
+              run_id = run["id"]
+              url = run["html_url"]
+              print(f"{lib} run {url}")
+              path = f"/repos/jtrefry/{repo_name(lib)}/actions/runs/{run_id}"
+              while True:
+                  _, raw = gh("GET", path)
+                  current = json.loads(raw)
+                  status = current.get("status")
+                  conclusion = current.get("conclusion")
+                  if status == "completed":
+                      print(f"{lib} {conclusion} {url}")
+                      if conclusion != "success":
+                          print(url)
+                          raise SystemExit(f"{lib} publish failed: {url}")
+                      return
+                  time.sleep(20)
+
+          for lib in ORDER:
+              version = module_version(lib)
+              seeds = [seed_name(lib)]
+              if lib == "axum":
+                  seeds.append("rattle_framework_axum_core")
+              live = {seed: live_version(seed) for seed in seeds}
+              for seed, current in live.items():
+                  print(f"{seed} MODULE.bazel {version} maraca {current or 'missing'}")
+              if all(current == version for current in live.values()):
+                  print(f"{lib} is already at the MODULE.bazel version; skipping")
+                  continue
+              started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 30))
+              print(f"starting {lib} publish")
+              gh(
+                  "POST",
+                  f"/repos/jtrefry/{repo_name(lib)}/actions/workflows/maraca-publish.yml/dispatches",
+                  body={"ref": "main"},
+                  ok=(204,),
+              )
+              run = latest_run(lib, started)
+              wait_for(lib, run)
+              for seed in seeds:
+                  current = live_version(seed)
+                  print(f"{seed} maraca {current or 'missing'} after publish")
+                  if current != version:
+                      print(run["html_url"])
+                      raise SystemExit(f"{seed} is {current or 'missing'} after {lib} publish; expected {version}")
+
+          print("every library seed is at its MODULE.bazel version")
+          PY
