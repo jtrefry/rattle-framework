@@ -34,6 +34,8 @@ Sometimes there is a good reason to turn a protection off. The function or setti
 
 **What it means:** every database, every outside service and every kind of storage has its own library. When you add a feature, put it in the library that already does that job. If there isn't one, consider creating a new library.
 
+**No external dependencies.** The libraries depend only on Rattle and on each other, so adding one never makes your app depend on somebody else's project. If another project has already solved a problem well, we can port its code to Rattle. Then we keep its notice, and the code is ours to test and to look after.
+
 Apps should also run fast. Do expensive work once, when the app is built or when it starts, instead of on every request.
 
 ## 3. Two frameworks that share the same libraries
@@ -68,11 +70,11 @@ Apps should also run fast. Do expensive work once, when the app is built or when
 
 The proof does not cover everything. A program can still run out of memory, and a proof that code cannot panic does not show that it does the right thing. That is what the tests are for.
 
-## 7. Features that need TLS wait until Rattle supports it
+## 7. An app can use `https://` by itself
 
-**Why:** Rattle does not support TLS yet, so an app cannot make `https://` requests. That rules out sending email through an online provider, for example, or taking card payments.
+**Why:** most online services can only be called over `https://`. Without it, an app can't take card payments or send email through an online provider. Visitors need it too, and today that takes a second program, such as Caddy, in front of the app.
 
-**What it means:** we have [written down how those features will work](plans/tls.md), so that they will fit in later. We are not building them yet.
+**What it means:** we will build TLS, the encryption behind `https://`, as a library of our own, because Rattle does not have it. This is planned, and none of it works yet. [The plan](plans/tls.md) lists the steps, and says how each one is tested. A proxy will still be a good choice for some apps, but no app should need one.
 
 ---
 

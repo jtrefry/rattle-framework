@@ -33,5 +33,5 @@ Each framework has its own rules:
 
 ## Optional
 
-- [Waiting for TLS](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plans/tls.md): features that cannot be built yet
+- [The plan for TLS](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plans/tls.md): not built yet. An app cannot call `https://` addresses, and needs a proxy to serve HTTPS
 - [Rattle Trail](https://github.com/jtrefry/rattle-trail): a multiplayer game built with both frameworks

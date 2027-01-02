@@ -108,7 +108,7 @@ Each library does one job, so your app includes only what it uses. For example, 
 4. **Everything a typical app needs,** from sign-in to background jobs.
 5. **Built for AI agents, and easy for people to read.**
 6. **Easy to test, and proven never to panic.**
-7. **Features that need TLS wait** until Rattle supports it.
+7. **An app can use `https://` by itself.** This is [planned](docs/plans/tls.md).
 
 [The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) records the work that is done.
 
@@ -131,7 +131,7 @@ the app with its script. Tell me if I ask for something that is only planned.
 ## Before you use it in production
 
 - **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of everything here.
-- **There is no TLS.** Put a proxy such as Caddy in front of your server to get HTTPS. Some features have to [wait for TLS](docs/plans/tls.md).
+- **There is no TLS yet.** Put a proxy such as Caddy in front of your server to get HTTPS. Your app can't call `https://` addresses. We [plan to add both](docs/plans/tls.md).
 - **It runs on x86-64 Linux only.**
 
 To work on any of the repos, start with [AGENTS.md](AGENTS.md).
