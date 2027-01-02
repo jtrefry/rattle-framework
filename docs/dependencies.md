@@ -54,6 +54,7 @@ These are the short names that [`app.py add`](start.md#add-remove-and-update-lib
 | File uploads, in any of these | Add `upload` |
 | Email, from any of these | Add `email`, and `jobs` to send it in the background |
 | Calls to `https://` addresses, from any of these | Add `tls`. It is experimental |
+| Serving `https://` without a proxy, in any of these | Add `tls`. It is experimental |
 
 ## The parts, one at a time
 
@@ -156,7 +157,7 @@ flowchart TB
 
 These two do not need a web server, so you can also use them in other programs, such as a command-line tool.
 
-### Calls to https:// addresses
+### Encrypted connections
 
 ```mermaid
 flowchart TB
@@ -174,7 +175,7 @@ flowchart TB
     class tls,http,crypto,base box
 ```
 
-Nothing else depends on `tls`. An app that never calls an `https://` address does not contain it, and [the plan for TLS](plans/tls.md) keeps it that way for apps behind a proxy.
+Nothing else depends on `tls`, and that includes the web server. `axum` accepts encrypted connections through a trait named `Accept` in `http`, and your app gives it the `Server` from `tls`. So an app contains `tls` only if it calls or serves `https://` addresses itself. An app behind a proxy does not.
 
 ## The complete list
 
@@ -201,7 +202,7 @@ Nothing else depends on `tls`. An app that never calls an `https://` address doe
 | [rattle-framework-postgres](https://github.com/jtrefry/rattle-framework-postgres) | Runs your own SQL in PostgreSQL | `rattle-framework-crypto`, `rattle-framework-base` |
 | [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey) | Sign-in with a fingerprint, a face scan or a security key | `rattle-framework-json`, `rattle-framework-crypto`, `rattle-framework-base` |
 | [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email) | Sends email through a mail program | `rattle-framework-html`, `rattle-framework-base` |
-| [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls) | Calls `https://` addresses with TLS 1.3. Experimental | `rattle-framework-http`, `rattle-framework-crypto`, `rattle-framework-base` |
+| [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls) | Calls and serves `https://` addresses with TLS 1.3. Experimental | `rattle-framework-http`, `rattle-framework-crypto`, `rattle-framework-base` |
 | **Foundation** | | |
 | [rattle-framework-http](https://github.com/jtrefry/rattle-framework-http) | Reads and writes HTTP, and calls other servers | `rattle-framework-base` |
 | [rattle-framework-base](https://github.com/jtrefry/rattle-framework-base) | Locks, threads, clocks, random bytes and base64, in versions that cannot panic | |

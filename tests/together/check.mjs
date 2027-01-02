@@ -3,20 +3,25 @@
 //
 // Use the app in main.rt as a person would: in Chrome, with a passkey. Run it
 // in the app's folder, with the `PG...` settings of a PostgreSQL server that
-// has no records yet. Needs Node 22 or later, and npm to fetch TypeScript.
+// has no records yet. With `--https`, the app encrypts its connections itself.
+// Needs Node 22.19 or later, and npm to fetch TypeScript.
 //
-//     node libs/rattle-framework/tests/together/check.mjs bazel-bin/my-app [chrome]
+//     node libs/rattle-framework/tests/together/check.mjs bazel-bin/my-app [--https] [chrome]
 
 import { execFileSync } from "node:child_process";
+import { createHash, X509Certificate } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer as createSecureServer } from "node:https";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { getCACertificates, setDefaultCACertificates } from "node:tls";
 
 import { check, finish, freePort, open, start, stop, until } from "./browser.mjs";
 
-const [program, chrome = "google-chrome"] = process.argv.slice(2);
+const words = process.argv.slice(2);
+const isSecure = words.includes("--https");
+const [program, chrome = "google-chrome"] = words.filter((word) => word !== "--https");
 const here = import.meta.dirname;
 const work = mkdtempSync(join(tmpdir(), "together-"));
 
@@ -58,20 +63,26 @@ function mailProgram(port) {
 }
 
 /**
- * A weather service on `https://`, with Node's TLS, and a certificate from an
- * authority of its own. `authority` is the file with that one's certificate.
+ * A certificate for `localhost` and its key, from an authority of its own. Each of
+ * the three is a file.
  */
-async function weatherService(name, sky) {
+function certificate(name) {
   const file = (end) => join(work, `${name}${end}`);
   const openssl = (...words) => execFileSync("openssl", words, { stdio: "pipe" });
   const key = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes"];
   openssl("req", "-x509", ...key, "-keyout", file("-ca.key"), "-out", file("-ca.pem"), "-subj", `/CN=${name}`, "-days", "2",
     "-addext", "keyUsage=critical,keyCertSign");
-  openssl("req", "-x509", ...key, "-keyout", file(".key"), "-out", file(".pem"), "-subj", "/CN=weather", "-days", "2",
+  openssl("req", "-x509", ...key, "-keyout", file(".key"), "-out", file(".pem"), "-subj", "/CN=localhost", "-days", "2",
     "-CA", file("-ca.pem"), "-CAkey", file("-ca.key"), "-addext", "subjectAltName=DNS:localhost",
     "-addext", "basicConstraints=critical,CA:FALSE");
-  const service = { asked: 0, version: "", authority: file("-ca.pem") };
-  const options = { key: readFileSync(file(".key")), cert: readFileSync(file(".pem")) };
+  return { key: file(".key"), own: file(".pem"), authority: file("-ca.pem") };
+}
+
+/** A weather service on `https://`, with Node's TLS. */
+async function weatherService(name, sky) {
+  const { key, own, authority } = certificate(name);
+  const service = { asked: 0, version: "", authority };
+  const options = { key: readFileSync(key), cert: readFileSync(own) };
   const server = createSecureServer(options, (request, answer) => {
     service.asked += 1;
     service.version = request.socket.getProtocol();
@@ -102,7 +113,16 @@ await finish(async () => {
     AUTHORITIES: weather.authority,
     WEATHER: weather.url,
   };
-  const home = `http://localhost:${port}`;
+  let [home, door, keys] = [`http://localhost:${port}`, `http://localhost:${port}`, []];
+  if (isSecure) {
+    const { key, own, authority } = certificate("app");
+    const plainPort = String(await freePort());
+    Object.assign(settings, { CERTIFICATE: own, CERTIFICATE_KEY: key, PLAIN_PORT: plainPort });
+    const owner = new X509Certificate(readFileSync(own)).publicKey.export({ type: "spki", format: "der" });
+    // People come to the address without encryption.
+    [home, door, keys] = [`https://localhost:${port}`, `http://localhost:${plainPort}`, [createHash("sha256").update(owner).digest("base64")]];
+    setDefaultCACertificates([...getCACertificates("default"), readFileSync(authority, "utf8")]);
+  }
   const serve = async (more = {}) => {
     const app = start(program, [], { ...settings, ...more });
     await until("the app starts", async () => {
@@ -114,7 +134,13 @@ await finish(async () => {
   let app = await serve();
   const mail = mailProgram(mailPort);
 
-  const tab = await open(chrome, `${home}/welcome`);
+  const tab = await open(chrome, `${door}/welcome?from=door`, keys);
+  check((await tab.run("location.href")) === `${home}/welcome?from=door`, `Chrome is at ${await tab.run("location.href")}`);
+  if (isSecure) {
+    const { protocol, keyExchangeGroup, cipher } = tab.encryption();
+    check(protocol === "TLS 1.3" && keyExchangeGroup === "X25519MLKEM768", `${protocol} with ${keyExchangeGroup}`);
+    console.log(`ok      from http:// to https://, with ${keyExchangeGroup} and ${cipher}`);
+  }
   await tab.send("WebAuthn.enable");
   const device = { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true };
   await tab.send("WebAuthn.addVirtualAuthenticator", { options: { ...device, automaticPresenceSimulation: true } });

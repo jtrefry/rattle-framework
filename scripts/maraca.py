@@ -27,7 +27,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from app import module_of, repos
+from app import CORES, module_of, repos
 from release import declared, in_order
 
 API = "https://api.github.com/repos/jtrefry"
@@ -86,8 +86,8 @@ def release_of(name, version):
 
 
 def seeds(name):
-    """What maraca.dev calls the library. The repo of axum has two."""
-    return [module_of(name)] + (["rattle_framework_axum_core"] if name == "rattle-framework-axum" else [])
+    """What maraca.dev calls the library. Some repos have two."""
+    return [module_of(name)] + ([f"{module_of(name)}_core"] if name in CORES else [])
 
 
 def listed(seed):

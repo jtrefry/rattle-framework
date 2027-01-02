@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// What check.mjs needs to use an app in a real browser. Needs Node 22 or
+// What check.mjs needs to use an app in a real browser. Needs Node 22.19 or
 // later, and no packages.
 
 import { spawn } from "node:child_process";
@@ -47,20 +47,25 @@ export const freePort = () =>
     });
   });
 
-/** Chrome without a window, with one tab, over the DevTools protocol. */
-export async function open(chrome, url) {
-  const child = start(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${folder}`, "--no-first-run", "--disable-gpu", "about:blank"]);
+/**
+ * Chrome without a window, with one tab, over the DevTools protocol. It takes the
+ * certificates with one of these public keys, whoever issued them.
+ */
+export async function open(chrome, url, keys = []) {
+  const trusted = keys.length ? [`--ignore-certificate-errors-spki-list=${keys.join()}`] : [];
+  const child = start(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${folder}`, "--no-first-run", "--disable-gpu", ...trusted, "about:blank"]);
   const port = (await until("Chrome starts", () => child.said.match(/DevTools listening on ws:\/\/[^:]+:(\d+)/)))[1];
   const tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const socket = new WebSocket(tabs.find((tab) => tab.type === "page").webSocketDebuggerUrl);
   await new Promise((done, failed) => Object.assign(socket, { onopen: done, onerror: failed }));
   const waiting = new Map();
   const complaints = [];
-  let loads = 0;
+  let [loads, encryption] = [0];
   socket.onmessage = ({ data }) => {
     const { id, method, params, result, error } = JSON.parse(data);
     if (id) waiting.get(id)(error ? { error } : result);
     if (method === "Page.loadEventFired") loads += 1;
+    if (method === "Network.responseReceived" && params.type === "Document") encryption = params.response.securityDetails;
     if (method === "Runtime.exceptionThrown") complaints.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
     // Chrome asks for an icon by itself, and the example has none.
     if (method === "Log.entryAdded" && params.entry.level === "error" && !params.entry.url?.endsWith("/favicon.ico")) complaints.push(`${params.entry.text} ${params.entry.url ?? ""}`);
@@ -76,10 +81,10 @@ export async function open(chrome, url) {
     if (error || exceptionDetails) throw new Error(`${expression}: ${error?.message ?? exceptionDetails.exception?.description}`);
     return result.value;
   };
-  for (const part of ["Page", "Runtime", "Log"]) await send(`${part}.enable`);
+  for (const part of ["Page", "Runtime", "Log", "Network"]) await send(`${part}.enable`);
   await send("Page.navigate", { url });
   await until("the first page", () => loads === 1);
-  return { run, send, complaints, loads: () => loads };
+  return { run, send, complaints, loads: () => loads, encryption: () => encryption };
 }
 
 export function check(condition, message) {

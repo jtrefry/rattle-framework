@@ -108,7 +108,7 @@ Each library does one job, so your app includes only what it uses. For example, 
 4. **Everything a typical app needs,** from sign-in to background jobs.
 5. **Built for AI agents, and easy for people to read.**
 6. **Easy to test, and proven never to panic.**
-7. **An app can use `https://` by itself.** Calls to other servers work as an experiment, and [the rest is planned](docs/plans/tls.md).
+7. **An app can use `https://` by itself.** Calling other servers and serving visitors both work as an experiment. Getting a certificate automatically is [planned](docs/plans/tls.md).
 
 [The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) records the work that is done.
 
@@ -131,7 +131,7 @@ the app with its script. Tell me if I ask for something that is only planned.
 ## Before you use it in production
 
 - **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of everything here.
-- **TLS is experimental.** Your app can call `https://` addresses with [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls), but no outside expert has reviewed it, so do not rely on it to protect anything. To serve HTTPS, put a proxy such as Caddy in front of your server. [The plan](docs/plans/tls.md) says what comes next.
+- **TLS is experimental.** Your app can call and serve `https://` addresses with [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls), but no outside expert has reviewed it, so do not rely on it to protect anything. Put a proxy such as Caddy in front of any website that matters. [The plan](docs/plans/tls.md) says what comes next.
 - **It runs on x86-64 Linux only.**
 
 To work on any of the repos, start with [AGENTS.md](AGENTS.md).

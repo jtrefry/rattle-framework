@@ -18,7 +18,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from app import repos, versions, with_needs
+from app import CORES, repos, versions, with_needs
 
 
 def problems(name, folder):
@@ -41,6 +41,10 @@ def problems(name, folder):
     uses = {one.replace("_", "-") for one in built} - {name}
     found += [f"{name}: BUILD.bazel uses {extra}, which graph.json does not have" for extra in sorted(uses - needed)]
     found += [f"{name}: graph.json has {extra}, which BUILD.bazel does not use" for extra in sorted(repos()[name] - uses)]
+    core = folder / "core/BUILD.bazel"
+    second = re.findall(r'^rattle_library\(\s+name = "(\w+)"', core.read_text(), re.M) if core.is_file() else []
+    if second != ([CORES[name]] if name in CORES else []):
+        found.append(f"{name}: core/ has {second or 'no library'}, and CORES in scripts/app.py says {CORES.get(name, 'that there is none')}")
     return found
 
 

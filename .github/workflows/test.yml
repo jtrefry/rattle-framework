@@ -145,3 +145,15 @@ jobs:
           cd ../my-app
           PGDATABASE=tiny psql -c "create database together"
           node libs/rattle-framework/tests/together/check.mjs bazel-bin/my_app
+
+      # The same again, without a proxy between Chrome and the app.
+      - name: Use the app in Chrome, over https
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: tiny
+          PGPASSWORD: tiny
+          PGDATABASE: together_https
+        run: |
+          cd ../my-app
+          PGDATABASE=tiny psql -c "create database together_https"
+          node libs/rattle-framework/tests/together/check.mjs bazel-bin/my_app --https

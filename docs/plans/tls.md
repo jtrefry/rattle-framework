@@ -1,10 +1,10 @@
 # The plan for TLS
 
-TLS is the encryption behind `https://`. This page says how we add it. **Step 1 is built, and it is an experiment.** An app can call `https://` addresses with [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls), but no outside expert has reviewed it, so do not rely on it to protect anything. To serve `https://`, put a proxy such as Caddy in front of your app, and keep a PostgreSQL database on the same machine or a private network.
+TLS is the encryption behind `https://`. This page says how we add it. **Steps 1 and 2 are built, and they are an experiment.** An app can call and serve `https://` addresses with [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls), but no outside expert has reviewed it, so do not rely on it to protect anything. Put a proxy such as Caddy in front of any website that matters, and keep a PostgreSQL database on the same machine or a private network.
 
 ## The design
 
-We write our own TLS library, `rattle-framework-tls`. An app that adds it can call `https://` addresses. Later it can also serve `https://` to its visitors without a proxy.
+We write our own TLS library, `rattle-framework-tls`. An app that adds it can call `https://` addresses, and serve `https://` to its visitors without a proxy.
 
 It is a port of [rustls](https://github.com/rustls/rustls), the best known TLS library in Rust. We translate the parts that we need to Rattle and keep them in our own repos.
 
@@ -25,7 +25,7 @@ Each step is useful without the next one.
 | Step | What your app can do then | Status |
 |---|---|---|
 | 1 | Call `https://` addresses | Built, experimental |
-| 2 | Serve `https://` itself, with a certificate that you have | Planned |
+| 2 | Serve `https://` itself, with a certificate that you have | Built, experimental |
 | 3 | Get a free certificate from Let's Encrypt, and renew it | Planned |
 
 ### Step 1: calls to other servers

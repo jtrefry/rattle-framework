@@ -137,6 +137,10 @@ class Release(unittest.TestCase):
         self.assertEqual(json.loads((self.out / "release.json").read_text())[BASE]["version"], "0.3.1", "only the new version is released")
         self.assertIn(asks, (self.out / "registry/modules/rattle_framework_http/0.3.0/MODULE.bazel").read_text())
 
+    def test_a_repo_can_have_a_second_library(self):
+        self.assertEqual(release.targets("rattle-framework-tls"), ["@rattle_framework_tls//:tls", "@rattle_framework_tls//core:tls_core"])
+        self.assertEqual(release.targets(HTTP), ["@rattle_framework_http//:http"])
+
     def test_versions_that_fit(self):
         for asked, has, answer in [("0.3.0", "0.3.0", True), ("0.3.0", "0.3.1", True), ("0.3.1", "0.3.0", False), ("0.3.0", "0.4.0", False), ("", "0.3.0", False)]:
             self.assertEqual(release.fits(asked, has), answer, (asked, has))

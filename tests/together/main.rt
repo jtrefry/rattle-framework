@@ -9,6 +9,7 @@
 #![never_panics]
 
 use std::io;
+use std::net::SocketAddr;
 use std::path::Path as FilePath;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -16,7 +17,7 @@ use std::time::Duration;
 
 use api::{setting, ApiKey, Config, HasKeys, Keys};
 use axum::http::{Limits, Response, StatusCode};
-use axum::{with, Answered, Cookies, HttpError, IntoResponse, Json, Mutex, Path, State, With};
+use axum::{with, Answered, Cookies, HttpError, Https, IntoResponse, Json, Mutex, Path, State, With};
 use email::{Address, Mail, Message, Relay};
 use json::{FromJson, Schema, ToJson};
 use passkey::{Passkey, PasskeyError, Passkeys};
@@ -322,11 +323,23 @@ fn work(app: &App) -> io::Result<bool> {
     Ok(true)
 }
 
+/// The app's own certificate, if it has one. Then it serves `https://` itself.
+fn encryption() -> io::Result<Option<tls::Server>> {
+    let file = setting("CERTIFICATE", "");
+    if file.is_empty() {
+        return Ok(None);
+    }
+    let (certificates, key) = (std::fs::read_to_string(file)?, std::fs::read_to_string(setting("CERTIFICATE_KEY", ""))?);
+    Ok(Some(tls::Server::from_pem(&certificates, &key)?))
+}
+
 fn start() -> io::Result<()> {
     let config = Config::from_env()?;
+    let encryption = encryption()?;
+    let host = format!("localhost:{}", config.port);
     let wrong = |why: &str| io::Error::new(io::ErrorKind::InvalidInput, why.to_string());
     let key = setting("SESSION_KEY", "");
-    let origin = format!("http://localhost:{}", config.port);
+    let origin = format!("{}://{host}", if encryption.is_some() { "https" } else { "http" });
     let mut assets = Assets::load_dir("/assets", FilePath::new(&setting("ASSETS", "assets")))?;
     assets.add_runtime();
     // A list of its own is for services inside a company, and for check.mjs.
@@ -356,7 +369,13 @@ fn start() -> io::Result<()> {
         }
     });
     let (address, serve) = (app.0.config.address(), app.0.config.serve());
-    axum::run_until(stop, app, address, serve)
+    let Some(encryption) = encryption else {
+        return axum::run_until(stop, app, address, serve);
+    };
+    let mut https = Https::new(&host, encryption);
+    https.address = address;
+    https.plain = setting("PLAIN_PORT", "").parse().ok().map(|port| SocketAddr::new(address.ip(), port));
+    axum::run_https_until(stop, app, https, serve)
 }
 
 fn main() -> ExitCode {

@@ -74,7 +74,7 @@ The proof does not cover everything. A program can still run out of memory, and 
 
 **Why:** most online services can only be called over `https://`. Without it, an app can't take card payments or send email through an online provider. Visitors need it too, and today that takes a second program, such as Caddy, in front of the app.
 
-**What it means:** we build TLS, the encryption behind `https://`, as a library of our own, because Rattle does not have it. Calls to other servers work already, as an experiment. [The plan](plans/tls.md) lists the steps, and says how each one is tested. A proxy will still be a good choice for some apps, but no app should need one.
+**What it means:** we build TLS, the encryption behind `https://`, as a library of our own, because Rattle does not have it. Calling other servers and serving visitors work already, as an experiment. [The plan](plans/tls.md) lists the steps, and says how each one is tested. A proxy will still be a good choice for some apps, but no app should need one.
 
 ---
 
