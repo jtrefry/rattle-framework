@@ -17,7 +17,7 @@ These are the rules for every framework and library repo. Each repo also has its
 - When a contract is new or changes, say so in the library's `README.md`, under "Know what the proof covers".
 - If `proofs/` or `specs/` is about the library itself, its examples get the files that an app has, from `examples/common`.
 - Do not put a copyright notice on our own files. Start a file with `SPDX-License-Identifier: MIT`. If we use code from another project, keep its notice, and add one if it is missing.
-- We build TLS ourselves, in the order of [the plan](docs/plans/tls.md). Do not build a feature that needs a step before that step is done. Do not call TLS safe to use before the outside review that the plan asks for.
+- We build TLS ourselves, in the order of [the plan](docs/plans/tls.md). Do not build a feature that needs a step before that step is done. Until an expert from outside the project has reviewed it, call it experimental, and never say that it is safe for production.
 - Work on a branch, and open a pull request. Publish only from `main`, after the pull request is merged.
 - Name a new library `rattle-framework-` and then what it is for, such as `rattle-framework-json`. Its Bazel module has the same name with `_`, and its target and crate have only the short name, `json`. [The design](docs/design.md#every-name-starts-with-rattle-framework) says why, and `scripts/fits.py` checks it.
 - Mermaid diagrams, in every repo: leave the theme unset. Use `fill:none`, stroke only, and no label `color`, so that they are readable in light and dark. End each one with `classDef box fill:none,stroke:#64748b,stroke-width:1.5px` and a `class` line that names every box.
