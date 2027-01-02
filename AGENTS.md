@@ -6,6 +6,7 @@ These are the rules for every framework and library repo. Each repo also has its
 - Look in [docs/features.md](docs/features.md) before you write something new. It may already exist.
 - Put each change in the library that is responsible for it. Never add something that only one app needs.
 - Keep each library small. Do not add a dependency that is not in `graph.json`.
+- Never add a dependency on another project. Our libraries depend only on Rattle and on each other. You may port code from another project if its license allows that. Say in the library's `NOTICE` which version it came from.
 - Every change needs tests. If only the tests need a library, list it in `test_deps`.
 - Every library is proven never to panic. Never remove `#![never_panics]`, and never use `proved = False` outside tests.
 - **Say in a contract what a public function returns.** Never panicking is only half of the promise. `ensures` says what comes back, and when an error comes back instead. `hex::decode` in `rattle-framework-base` is a short model. The words that a contract uses are in `specs/`, and the proofs are in `proofs/`.
@@ -16,7 +17,7 @@ These are the rules for every framework and library repo. Each repo also has its
 - When a contract is new or changes, say so in the library's `README.md`, under "Know what the proof covers".
 - If `proofs/` or `specs/` is about the library itself, its examples get the files that an app has, from `examples/common`.
 - Do not put a copyright notice on our own files. Start a file with `SPDX-License-Identifier: MIT`. If we use code from another project, keep its notice, and add one if it is missing.
-- Do not build features that need TLS. Describe them in [docs/plans/tls.md](docs/plans/tls.md).
+- We build TLS ourselves, in the order of [the plan](docs/plans/tls.md). Do not build a feature that needs a step before that step is done. Do not call TLS safe to use before the outside review that the plan asks for.
 - Work on a branch, and open a pull request. Publish only from `main`, after the pull request is merged.
 - Name a new library `rattle-framework-` and then what it is for, such as `rattle-framework-json`. Its Bazel module has the same name with `_`, and its target and crate have only the short name, `json`. [The design](docs/design.md#every-name-starts-with-rattle-framework) says why, and `scripts/fits.py` checks it.
 - Mermaid diagrams, in every repo: leave the theme unset. Use `fill:none`, stroke only, and no label `color`, so that they are readable in light and dark. End each one with `classDef box fill:none,stroke:#64748b,stroke-width:1.5px` and a `class` line that names every box.

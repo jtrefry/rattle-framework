@@ -26,11 +26,12 @@ Features marked **Planned** do not exist yet.
 | **People** | |
 | Knowing who is signed in | `Sessions` and `SignedIn` in [rattle-framework-session](https://github.com/jtrefry/rattle-framework-session) |
 | Sign-in with a passkey | [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey) |
-| Sign-in with another service | **Planned.** [Waits for TLS](plans/tls.md) |
+| Sign-in with another service | **Planned.** [Needs TLS](plans/tls.md) |
 | **Requests** | |
 | Paths, queries, forms, cookies | `Path`, `Query`, `Form`, `Cookies` in rattle-framework-axum |
 | Blocking requests from other websites (CSRF protection) | On by default in both frameworks |
 | Running a check before every request | Put it in the list in front of your routes: `routes! { App, [limit] { ... } }` |
+| Calling `https://` addresses, and serving `https://` without a proxy | **Planned.** See [the plan for TLS](plans/tls.md) |
 | A limit on how often somebody may call | [rattle-framework-rate-limit](https://github.com/jtrefry/rattle-framework-rate-limit) |
 | Live messages | [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket) |
 | File uploads | `Upload` in [rattle-framework-upload](https://github.com/jtrefry/rattle-framework-upload) |
@@ -41,8 +42,8 @@ Features marked **Planned** do not exist yet.
 | Your own SQL queries in PostgreSQL | [rattle-framework-postgres](https://github.com/jtrefry/rattle-framework-postgres) |
 | Background jobs | [rattle-framework-jobs](https://github.com/jtrefry/rattle-framework-jobs) |
 | **Email, files and payments** | |
-| Email, through a mail program such as Postfix | `Mail` and `Message` in [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email). Connecting to an online email service directly has to [wait for TLS](plans/tls.md) |
-| Files in cloud storage, and payments | **Planned.** [Waits for TLS](plans/tls.md) |
+| Email, through a mail program such as Postfix | `Mail` and `Message` in [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email). Connecting to an online email service directly is **planned,** and [needs TLS](plans/tls.md) |
+| Files in cloud storage, and payments | **Planned.** [Needs TLS](plans/tls.md) |
 | **Building blocks** | |
 | Hashes, HMAC and signatures | [rattle-framework-crypto](https://github.com/jtrefry/rattle-framework-crypto) |
 | gzip compression | [rattle-framework-gzip](https://github.com/jtrefry/rattle-framework-gzip) |

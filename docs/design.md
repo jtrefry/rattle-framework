@@ -70,7 +70,7 @@ web::routes! { App, [rate_limit::limit] {
 
 - WebSockets can take over a connection.
 - `rattle-framework-typescript` and OpenAPI can read the list of routes.
-- `rattle-framework-http` can talk over any kind of connection through a trait named `Transport`. When Rattle supports TLS, it will be added there.
+- `rattle-framework-http` can talk over any kind of connection through a trait named `Transport`. [TLS](plans/tls.md) will be added there.
 
 Errors are handled in one place too. If storage fails, the details are written to the log. The visitor sees only a status: `400` for a name that is not allowed, `503` if the server is too busy, and `500` for anything else.
 

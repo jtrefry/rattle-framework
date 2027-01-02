@@ -26,10 +26,13 @@ We started with the libraries at the bottom and worked up, because each library 
 | 8 | Write the script that creates an app and manages its libraries | Done |
 | 9 | Move [Rattle Trail](https://github.com/jtrefry/rattle-trail) to the new libraries | Done |
 | 10 | Add email and file uploads | Done |
+| 11 | Let apps call `https://` addresses: [step 1 of the plan for TLS](plans/tls.md#step-1-calls-to-other-servers) | Planned |
+| 12 | Let apps serve `https://` without a proxy: [step 2](plans/tls.md#step-2-visitors) | Planned |
+| 13 | Get and renew certificates automatically: [step 3](plans/tls.md#step-3-certificates) | Planned |
 
 ## What we check
 
-- Every library on [the map](dependencies.md) is finished and proven, except those that [wait for TLS](plans/tls.md).
+- Every library on [the map](dependencies.md) is finished and proven. The planned libraries are not on it yet.
 - An AI agent can build three apps using only our public documentation: an API with PostgreSQL, a website with sign-in, and an app that combines both. If the agent gets stuck, we fix the documentation or the error message, not the instructions we gave the agent.
 
 ## How we tested the design
