@@ -1,3 +1,7 @@
 /bazel-*
 /data
 __pycache__
+# Private keys and certificates never belong in a repository.
+/certificates
+*.key
+*.pem

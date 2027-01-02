@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: MIT
+
+//! The API of `app.py new my-app --api`, which serves `https://` itself if WEBSITE
+//! is set. docs/deploy.md explains it.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::env;
+use std::io;
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use axum::{Https, Json, Stop};
+use certificates::{Authority, Certificates, Terms};
+use json::{Schema, ToJson};
+use api::{routes, setting, Api, ApiKey, Config};
+
+#[derive(Clone)]
+struct App {
+    config: Arc<Config>,
+}
+
+impl Api for App {
+    const TITLE: &'static str = "my-app";
+    const VERSION: &'static str = "0.1.0";
+
+    fn config(&self) -> &Config {
+        &self.config
+    }
+}
+
+routes! { App {
+    /// Say hello to whoever is calling
+    GET "/hello" => hello,
+} }
+
+#[derive(ToJson, Schema)]
+struct Greeting {
+    /// What to show.
+    text: String,
+}
+
+fn hello(ApiKey(me): ApiKey) -> Json<Greeting> {
+    Json(Greeting { text: format!("Hello, {me}!") })
+}
+
+/// The app gets these itself, and renews them. With CERTIFICATES=test they come from
+/// the test server of Let's Encrypt, and no browser trusts them.
+fn own_certificates(website: &str) -> Certificates {
+    let authority = match env::var("CERTIFICATES").as_deref() {
+        Ok("test") => Authority::lets_encrypt_for_tests(Terms::Accepted),
+        _ => Authority::lets_encrypt(Terms::Accepted),
+    };
+    let folder = PathBuf::from("/var/lib/my-app/certificates");
+    Certificates { names: vec![website.to_string()], folder, authority }
+}
+
+fn start() -> io::Result<()> {
+    // This comes first, because the certificates have a thread of their own.
+    let stop = Stop::on_signals()?;
+    let config = Arc::new(Config::from_env()?);
+    let (address, serve) = (config.address(), config.serve());
+    let app = App { config };
+    let website = setting("WEBSITE", "");
+    if website.is_empty() {
+        return axum::run_until(stop, app, address, serve);
+    }
+    let server = own_certificates(&website).start()?;
+    axum::run_https_until(stop, app, Https::new(&website, server), serve)
+}
+
+fn main() -> ExitCode {
+    axum::exit(start())
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: MIT
+
+//! The website of `app.py new my-app --web`, which serves `https://` itself if
+//! WEBSITE is set. docs/deploy.md explains it.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::env;
+use std::io;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use axum::{FromForm, Https, Query, ServeConfig, Stop};
+use certificates::{Authority, Certificates, Terms};
+use web::{Html, Page, Site};
+
+#[derive(Clone)]
+struct App {}
+
+impl Site for App {}
+
+web::routes! { App {
+    /// The front page
+    GET "/" public => home,
+} }
+
+#[derive(FromForm)]
+struct Visitor {
+    name: Option<String>,
+}
+
+/// What every page has around it.
+fn layout(title: &str, content: &Html) -> Page {
+    let mut page = Html::new();
+    page.doctype().element("html", &[("lang", "en")], |html| {
+        html.element("head", &[], |head| {
+            head.void("meta", &[("name", "viewport"), ("content", "width=device-width")]);
+            head.element_text("title", &[], title);
+        });
+        html.element("body", &[], |body| {
+            body.append(content);
+        });
+    });
+    Page(page)
+}
+
+fn home(Query(visitor): Query<Visitor>) -> Page {
+    let name = visitor.name.unwrap_or_else(|| "world".to_string());
+    let mut content = Html::new();
+    content.element_text("h1", &[], &format!("Hello, {name}!"));
+    content.element("form", &[], |form| {
+        form.void("input", &[("name", "name"), ("aria-label", "Your name")]);
+        form.element_text("button", &[], "Greet me");
+    });
+    layout("my-app", &content)
+}
+
+/// The app gets these itself, and renews them. With CERTIFICATES=test they come from
+/// the test server of Let's Encrypt, and no browser trusts them.
+fn own_certificates(website: &str) -> Certificates {
+    let authority = match env::var("CERTIFICATES").as_deref() {
+        Ok("test") => Authority::lets_encrypt_for_tests(Terms::Accepted),
+        _ => Authority::lets_encrypt(Terms::Accepted),
+    };
+    let folder = PathBuf::from("/var/lib/my-app/certificates");
+    Certificates { names: vec![website.to_string()], folder, authority }
+}
+
+fn start() -> io::Result<()> {
+    // This comes first, because the certificates have a thread of their own.
+    let stop = Stop::on_signals()?;
+    let app = App {};
+    let website = env::var("WEBSITE").unwrap_or_default();
+    if website.is_empty() {
+        let port = env::var("PORT").ok().and_then(|text| text.parse::<u16>().ok()).unwrap_or(3000);
+        return axum::run_until(stop, app, ([127, 0, 0, 1], port).into(), ServeConfig::new());
+    }
+    let server = own_certificates(&website).start()?;
+    axum::run_https_until(stop, app, Https::new(&website, server), ServeConfig::new())
+}
+
+fn main() -> ExitCode {
+    axum::exit(start())
+}
+
+#[cfg(test)]
+mod tests;

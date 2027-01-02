@@ -10,7 +10,7 @@ The compiler proves that the code cannot crash from a coding mistake, and that e
 
 ## Run it
 
-You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`.
+You need x86-64 Linux, `git`, `python3`, a C compiler, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. [These commands](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md#what-does-my-computer-need) install them on Ubuntu or Debian.
 
 ```sh
 bazel test //...          # the first build takes 10 minutes or more
@@ -19,7 +19,7 @@ bazel run //:APP_TARGET     # then open http://localhost:3000
 
 Set `PORT` to use another port.
 
-The server accepts connections only from the same machine. To make it public, put a proxy that provides HTTPS in front of it, such as Caddy.
+The server accepts connections only from the same machine. To make it public, follow [Put your app online](https://github.com/jtrefry/rattle-framework/blob/main/docs/deploy.md).
 
 ## After you clone this repo
 

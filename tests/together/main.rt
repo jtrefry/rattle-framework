@@ -10,7 +10,7 @@
 
 use std::io;
 use std::net::SocketAddr;
-use std::path::Path as FilePath;
+use std::path::{Path as FilePath, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,6 +18,7 @@ use std::time::Duration;
 use api::{setting, ApiKey, Config, HasKeys, Keys};
 use axum::http::{Limits, Response, StatusCode};
 use axum::{with, Answered, Cookies, HttpError, Https, IntoResponse, Json, Mutex, Path, State, With};
+use certificates::{Authority, Certificates, Terms};
 use email::{Address, Mail, Message, Relay};
 use json::{FromJson, Schema, ToJson};
 use passkey::{Passkey, PasskeyError, Passkeys};
@@ -324,7 +325,15 @@ fn work(app: &App) -> io::Result<bool> {
 }
 
 /// The app's own certificate, if it has one. Then it serves `https://` itself.
-fn encryption() -> io::Result<Option<tls::Server>> {
+/// With an authority, it gets the certificate there.
+fn encryption(website: &str, port: u16) -> io::Result<Option<tls::Server>> {
+    let directory = setting("AUTHORITY", "");
+    if !directory.is_empty() {
+        let root = Some(std::fs::read_to_string(setting("AUTHORITY_ROOT", ""))?);
+        let authority = Authority { directory, root, port, terms: Terms::Accepted };
+        let folder = PathBuf::from(setting("CERTIFICATES", "certificates"));
+        return Certificates { names: vec![website.to_string()], folder, authority }.start().map(Some);
+    }
     let file = setting("CERTIFICATE", "");
     if file.is_empty() {
         return Ok(None);
@@ -335,8 +344,11 @@ fn encryption() -> io::Result<Option<tls::Server>> {
 
 fn start() -> io::Result<()> {
     let config = Config::from_env()?;
-    let encryption = encryption()?;
-    let host = format!("localhost:{}", config.port);
+    // This comes first, because the certificates have a thread of their own.
+    let stop = axum::Stop::on_signals()?;
+    let website = setting("WEBSITE", "localhost");
+    let encryption = encryption(&website, config.port)?;
+    let host = format!("{website}:{}", config.port);
     let wrong = |why: &str| io::Error::new(io::ErrorKind::InvalidInput, why.to_string());
     let key = setting("SESSION_KEY", "");
     let origin = format!("{}://{host}", if encryption.is_some() { "https" } else { "http" });
@@ -361,7 +373,6 @@ fn start() -> io::Result<()> {
         sent: Mutex::new(0),
         config,
     }));
-    let stop = axum::Stop::on_signals()?;
     let worker = app.clone();
     axum::spawn(move || loop {
         if !work(&worker).unwrap_or(false) {

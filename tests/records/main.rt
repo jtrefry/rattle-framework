@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: MIT
+
+//! A guest book: visitors leave their name and a few words, and everybody can read
+//! them. docs/records.md explains it.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::env;
+use std::io;
+use std::path::Path as FilePath;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use axum::http::{HeaderMap, Response, StatusCode};
+use axum::{Call, Form, FromForm, HttpError, IntoResponse, Path, Query, ServeConfig, State};
+use json::{FromJson, ToJson};
+use rate_limit::Limiter;
+use store::{Folder, Store};
+use store_files::Files;
+use web::{redirect, Assets, Html, Page, Site};
+
+/// How many entries are on one page.
+const ON_A_PAGE: usize = 50;
+/// The longest name or text, in characters.
+const LONGEST: usize = 200;
+
+const STYLE: &str = "
+body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+label, input { display: block; font: inherit; }
+li { overflow-wrap: anywhere; }
+";
+
+#[derive(Clone)]
+struct App {
+    store: Arc<Store<Files>>,
+    limiter: Arc<Limiter>,
+    assets: Arc<Assets>,
+}
+
+impl Site for App {}
+
+web::routes! { App, [limit_writing] {
+    /// The entries, newest first, and the form for a new one
+    GET "/" public => home,
+    /// Leave an entry
+    POST "/entries" public => add,
+    /// The style of the page
+    GET "/assets/{file}" public => asset,
+} }
+
+/// What is saved.
+#[derive(FromJson, ToJson)]
+struct Entry {
+    name: String,
+    text: String,
+}
+
+/// What the form sends.
+#[derive(FromForm)]
+struct NewEntry {
+    name: String,
+    text: String,
+}
+
+/// Which page: the entries after the record with this name.
+#[derive(FromForm)]
+struct Older {
+    after: Option<String>,
+}
+
+/// A store lists its records by name, from A to Z. Each new entry gets a smaller number
+/// than the one before, so the newest comes first.
+fn save(store: &Store<Files>, entry: &Entry) -> io::Result<()> {
+    let count = Folder::root().key("count")?;
+    let entries = Folder::root().folder("entries")?;
+    store.change(|change| {
+        let number = change.get::<u64>(&count)?.unwrap_or(0).saturating_add(1);
+        let name = format!("{:020}", u64::MAX.saturating_sub(number));
+        change.put(&count, &number)?;
+        change.put(&entries.key(&name)?, entry)
+    })
+}
+
+/// One field of the form, with what the visitor has typed already.
+fn field(form: &mut Html, label: &str, name: &str, value: &str) {
+    form.element("label", &[], |part| {
+        part.text(label).void("input", &[("name", name), ("value", value), ("required", "")]);
+    });
+}
+
+/// One page of entries below the form.
+fn book(app: &App, after: &str, problem: &str, typed: &NewEntry) -> Result<Page, HttpError> {
+    let entries = app.store.list::<Entry>(&Folder::root().folder("entries")?, after, ON_A_PAGE)?;
+    let mut page = Html::new();
+    page.doctype().element("html", &[("lang", "en")], |html| {
+        html.element("head", &[], |head| {
+            head.void("meta", &[("name", "viewport"), ("content", "width=device-width")]);
+            head.element_text("title", &[], "Guest book");
+            if let Some(style) = app.assets.path("style.css") {
+                head.void("link", &[("rel", "stylesheet"), ("href", style.as_str())]);
+            }
+        });
+        html.element("body", &[], |body| {
+            body.element_text("h1", &[], "Guest book");
+            if !problem.is_empty() {
+                body.element_text("p", &[("role", "alert")], problem);
+            }
+            body.element("form", &[("method", "post"), ("action", "/entries")], |form| {
+                field(form, "Name", "name", &typed.name);
+                field(form, "Text", "text", &typed.text);
+                form.element_text("button", &[], "Leave it here");
+            });
+            body.element("ul", &[], |list| {
+                for (_, entry) in entries.iter() {
+                    list.element("li", &[], |item| {
+                        item.element_text("strong", &[], &entry.name).text(": ").text(&entry.text);
+                    });
+                }
+            });
+            // A full page may have more after its last entry.
+            if let (Some((last, _)), true) = (entries.last(), entries.len() >= ON_A_PAGE) {
+                let older = format!("/?after={last}");
+                body.element_text("a", &[("href", older.as_str())], "Older entries");
+            }
+        });
+    });
+    Ok(Page(page))
+}
+
+fn home(State(app): State<App>, Query(older): Query<Older>) -> Result<Page, HttpError> {
+    let nothing = NewEntry { name: String::new(), text: String::new() };
+    book(&app, &older.after.unwrap_or_default(), "", &nothing)
+}
+
+fn add(State(app): State<App>, Form(typed): Form<NewEntry>) -> Result<Response, HttpError> {
+    let (name, text) = (typed.name.trim(), typed.text.trim());
+    if name.is_empty() || text.is_empty() || name.chars().count() > LONGEST || text.chars().count() > LONGEST {
+        let page = book(&app, "", "Please fill in both, with at most 200 characters each.", &typed)?;
+        return Ok((StatusCode::BAD_REQUEST, page).into_response());
+    }
+    save(&app.store, &Entry { name: name.to_string(), text: text.to_string() })?;
+    Ok(redirect("/"))
+}
+
+/// Everybody can read as much as they like.
+fn limit_writing(app: &App, call: &mut Call) -> Option<Response> {
+    if !call.asks("POST") {
+        return None;
+    }
+    app.limiter.check(call)
+}
+
+fn asset(State(app): State<App>, Path(file): Path<String>, headers: HeaderMap) -> Response {
+    app.assets.respond(&file, &headers)
+}
+
+fn app(store: Store<Files>) -> App {
+    let mut assets = Assets::new("/assets");
+    assets.add("style.css", STYLE.as_bytes().to_vec());
+    // Each address can write ten times in a minute.
+    App { store: Arc::new(store), limiter: Arc::new(Limiter::new(10)), assets: Arc::new(assets) }
+}
+
+fn start() -> io::Result<()> {
+    let folder = env::var("DATA_DIR").unwrap_or_else(|_| "data".to_string());
+    let app = app(Store::new(Files::open(FilePath::new(&folder))?));
+    let port = env::var("PORT").ok().and_then(|text| text.parse::<u16>().ok()).unwrap_or(3000);
+    axum::run(app, ([127, 0, 0, 1], port).into(), ServeConfig::new())
+}
+
+fn main() -> ExitCode {
+    axum::exit(start())
+}
+
+#[cfg(test)]
+mod tests;

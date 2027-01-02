@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -50,6 +51,22 @@ class Plain(unittest.TestCase):
         self.assertIn('"mine"', twice)
         self.assertNotIn("rattle_framework_store", twice)
         self.assertEqual(once, script.module_file(twice, ["rattle-framework-store"]))
+
+    def test_it_says_which_programs_a_computer_lacks(self):
+        with tempfile.TemporaryDirectory() as empty, mock.patch.dict(os.environ, {"PATH": empty}):
+            os.environ.pop("CC", None)
+            said = "\n".join(script.missing_here())
+            self.assertIn("There is no bazel", said)
+            self.assertIn("There is no C compiler", said)
+            for name in ("bazel", "gcc", "my-cc"):
+                (Path(empty) / name).write_text("#!/bin/sh\n")
+                (Path(empty) / name).chmod(0o755)
+            self.assertNotIn("There is no", "\n".join(script.missing_here()))
+            # Bazel takes the compiler that CC names, and no other.
+            (Path(empty) / "gcc").unlink()
+            self.assertIn("There is no C compiler", "\n".join(script.missing_here()))
+            os.environ["CC"] = "my-cc"
+            self.assertNotIn("There is no C compiler", "\n".join(script.missing_here()))
 
     def test_every_starting_app_has_versions_and_templates(self):
         for kinds, names in script.START.items():
@@ -121,7 +138,7 @@ class WholeApp(unittest.TestCase):
     def wrong(self, app):
         """What `check` finds, but for the machine that this test runs on."""
         _, said = self.tell(app, "check")
-        return [line for line in said.splitlines() if not re.match("There is no bazel|Rattle builds on|Everything that", line)]
+        return [line for line in said.splitlines() if not re.match("There is no bazel|There is no C compiler|Rattle builds on|Everything that", line)]
 
     def test_new_add_remove_and_check(self):
         app = self.new("notes", "--api")
@@ -134,6 +151,10 @@ class WholeApp(unittest.TestCase):
 
         code, said = self.tell(app, "add", "session", "store-postgres")
         self.assertEqual(code, 0, said)
+        # An app can't use what it didn't name.
+        came_along = re.search("add it too: (.*)", said)[1].split(", ")
+        # It has named json already.
+        self.assertEqual(came_along, ["base", "crypto", "http", "postgres", "store"])
         self.assertTrue((app / "libs/rattle-framework-postgres/README.md").is_file())
         self.assertIn('"@rattle_framework_store_postgres//:store_postgres"', (app / "libraries.bzl").read_text())
         self.assertEqual(self.wrong(app), [])
@@ -147,6 +168,25 @@ class WholeApp(unittest.TestCase):
         # What was taken out can come back.
         self.assertEqual(self.tell(app, "add", "store-postgres")[0], 0)
         self.assertEqual(self.wrong(app), [])
+
+    def test_a_new_app_keeps_private_keys_out_of_git(self):
+        app = self.new("quiet", "--web")
+        for path in ("certificates/acme-v02.api.letsencrypt.org/account.pem", "privkey.pem", "deep/down/server.key"):
+            (app / path).parent.mkdir(parents=True, exist_ok=True)
+            (app / path).write_text("a private key")
+        (app / "src/certificates.rt").write_text("// Code may have any name.\n")
+        subprocess.run(["git", "-C", str(app), "add", "--all"], check=True)
+        added = subprocess.run(["git", "-C", str(app), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()
+        self.assertIn("src/certificates.rt", added)
+        self.assertEqual([path for path in added if path.endswith((".pem", ".key"))], [])
+
+    def test_an_agent_finds_the_page_about_going_online(self):
+        for kind in ("--web", "--api"):
+            app = self.new(f"online{kind}", kind)
+            rules = (app / "AGENTS.md").read_text()
+            page = re.search(r"follow `(libs/rattle-framework/docs/\S+\.md)`", rules)[1]
+            self.assertIn("## What can only the owner do?", (app / page).read_text())
+            self.assertIn("docs/deploy.md", (app / "README.md").read_text())
 
     def test_wrong_names_and_folders_are_refused(self):
         app = self.new("names", "--web")

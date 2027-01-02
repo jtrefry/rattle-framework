@@ -4,7 +4,7 @@
 
 ## Start an app
 
-On x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`:
+On x86-64 Linux, with git, python3, a C compiler, and Bazelisk installed as `bazel` ([commands for an empty Ubuntu](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/start.md)):
 
 ```
 git clone https://github.com/jtrefry/rattle-framework
@@ -23,6 +23,12 @@ Each framework has its own rules:
 - [Features](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/features.md): what works today, in which library, and what is planned. Look here before you write something yourself. Do not tell the user that a planned library can be used.
 - [Dependencies](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/dependencies.md): which libraries to add for which app
 
+- [Pages that keep records](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/records.md): the most common website, as a complete program: a form, records in files, a list with pages, and a limit for writing
+
+## Put an app online
+
+- [Put your app online](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/deploy.md): the server, the service, `https://`, and how to check it. It starts with what only the user can do or decide. Ask about those things first, and never accept the terms of a certificate authority for the user. A proxy such as Caddy encrypts the connections of any website that matters. The app can also do it itself, which is experimental.
+
 ## Before you change a library
 
 - [Goals](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/goals.md): read this first, for a change in any of the repos
@@ -33,5 +39,5 @@ Each framework has its own rules:
 
 ## Optional
 
-- [The plan for TLS](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plans/tls.md): an app can call and serve `https://` addresses with rattle-framework-tls, which is experimental and not reviewed by an outside expert. Use a proxy for any website that matters.
+- [The plan for TLS](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plans/tls.md): an app can call and serve `https://` addresses with rattle-framework-tls, and get its certificates from Let's Encrypt with rattle-framework-certificates. Both are experimental and not reviewed by an outside expert. Use a proxy for any website that matters.
 - [Rattle Trail](https://github.com/jtrefry/rattle-trail): a multiplayer game built with both frameworks

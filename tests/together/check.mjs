@@ -3,10 +3,13 @@
 //
 // Use the app in main.rt as a person would: in Chrome, with a passkey. Run it
 // in the app's folder, with the `PG...` settings of a PostgreSQL server that
-// has no records yet. With `--https`, the app encrypts its connections itself.
+// has no records yet. With `--https`, the app encrypts its connections itself. With
+// `--pebble`, it also gets its certificate itself, from the small authority that Let's
+// Encrypt has made for tests: https://github.com/letsencrypt/pebble. `website.test` has
+// to lead to 127.0.0.1 then, in `/etc/hosts`.
 // Needs Node 22.19 or later, and npm to fetch TypeScript.
 //
-//     node libs/rattle-framework/tests/together/check.mjs bazel-bin/my-app [--https] [chrome]
+//     node libs/rattle-framework/tests/together/check.mjs bazel-bin/my-app [--https | --pebble PROGRAM] [chrome]
 
 import { execFileSync } from "node:child_process";
 import { createHash, X509Certificate } from "node:crypto";
@@ -20,7 +23,8 @@ import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { check, finish, freePort, open, start, stop, until } from "./browser.mjs";
 
 const words = process.argv.slice(2);
-const isSecure = words.includes("--https");
+const pebble = words.includes("--pebble") ? words.splice(words.indexOf("--pebble"), 2)[1] : undefined;
+const isSecure = words.includes("--https") || pebble !== undefined;
 const [program, chrome = "google-chrome"] = words.filter((word) => word !== "--https");
 const here = import.meta.dirname;
 const work = mkdtempSync(join(tmpdir(), "together-"));
@@ -78,6 +82,43 @@ function certificate(name) {
   return { key: file(".key"), own: file(".pem"), authority: file("-ca.pem") };
 }
 
+/** Trust one more authority in this program. */
+function trust(...certificates) {
+  setDefaultCACertificates([...getCACertificates("default"), ...certificates]);
+}
+
+/** Starts Pebble. It looks for the website at `port`. */
+async function authorityFor(port) {
+  const { key, own, authority } = certificate("pebble");
+  const [listen, manage] = [await freePort(), await freePort()];
+  const config = {
+    listenAddress: `127.0.0.1:${listen}`,
+    managementListenAddress: `127.0.0.1:${manage}`,
+    certificate: own,
+    privateKey: key,
+    httpPort: await freePort(),
+    tlsPort: port,
+    retryAfter: { authz: 1, order: 1 },
+    profiles: { default: { description: "for tests", validityPeriod: 90 * 24 * 60 * 60 } },
+  };
+  writeFileSync(join(work, "pebble.json"), JSON.stringify({ pebble: config }));
+  const server = start(pebble, ["-config", join(work, "pebble.json")], { PEBBLE_VA_NOSLEEP: "1" });
+  trust(readFileSync(authority, "utf8"));
+  const ask = async (path) => (await fetch(`https://localhost:${manage}${path}`)).text();
+  await until("Pebble starts", async () => {
+    check(server.exitCode === null, server.said);
+    return ask("/roots/0");
+  });
+  trust(readFileSync(authority, "utf8"), await ask("/roots/0"));
+  return { directory: `https://localhost:${listen}/dir`, root: authority, issuer: await ask("/intermediates/0") };
+}
+
+/** How Chrome names a public key. */
+function keyOf(certificate) {
+  const key = new X509Certificate(certificate).publicKey.export({ type: "spki", format: "der" });
+  return createHash("sha256").update(key).digest("base64");
+}
+
 /** A weather service on `https://`, with Node's TLS. */
 async function weatherService(name, sky) {
   const { key, own, authority } = certificate(name);
@@ -115,13 +156,21 @@ await finish(async () => {
   };
   let [home, door, keys] = [`http://localhost:${port}`, `http://localhost:${port}`, []];
   if (isSecure) {
-    const { key, own, authority } = certificate("app");
-    const plainPort = String(await freePort());
-    Object.assign(settings, { CERTIFICATE: own, CERTIFICATE_KEY: key, PLAIN_PORT: plainPort });
-    const owner = new X509Certificate(readFileSync(own)).publicKey.export({ type: "spki", format: "der" });
     // People come to the address without encryption.
-    [home, door, keys] = [`https://localhost:${port}`, `http://localhost:${plainPort}`, [createHash("sha256").update(owner).digest("base64")]];
-    setDefaultCACertificates([...getCACertificates("default"), readFileSync(authority, "utf8")]);
+    const plainPort = String(await freePort());
+    const name = pebble ? "website.test" : "localhost";
+    [home, door] = [`https://${name}:${port}`, `http://${name}:${plainPort}`];
+    settings.PLAIN_PORT = plainPort;
+  }
+  if (pebble) {
+    const { directory, root, issuer } = await authorityFor(port);
+    Object.assign(settings, { WEBSITE: "website.test", AUTHORITY: directory, AUTHORITY_ROOT: root, CERTIFICATES: join(work, "certificates") });
+    keys = [keyOf(issuer)];
+  } else if (isSecure) {
+    const { key, own, authority } = certificate("app");
+    Object.assign(settings, { CERTIFICATE: own, CERTIFICATE_KEY: key });
+    keys = [keyOf(readFileSync(own))];
+    trust(readFileSync(authority, "utf8"));
   }
   const serve = async (more = {}) => {
     const app = start(program, [], { ...settings, ...more });
@@ -132,6 +181,10 @@ await finish(async () => {
     return app;
   };
   let app = await serve();
+  if (pebble) {
+    check(app.said.includes("certificates: website.test has a new certificate for 89 days"), app.said);
+    console.log("ok      a certificate from an authority");
+  }
   const mail = mailProgram(mailPort);
 
   const tab = await open(chrome, `${door}/welcome?from=door`, keys);
@@ -179,12 +232,15 @@ await finish(async () => {
   check((await stop(app)) === 0, `it did not stop well: ${app.said}`);
   await mail.come();
   app = await serve();
-  await until("the mails", () => mail.mails.length === 2);
+  // If the app was just trying one when it stopped, that job comes back after the 60
+  // seconds for which the app had taken it.
+  await until("the mails", () => mail.mails.length === 2, 75);
   check(mail.mails.every((text) => text.includes("Subject: A new note\r\n")), mail.mails[0]);
   await tab.send("Page.reload");
   await until("still signed in", () => tab.run('document.body.innerText.includes("Welcome")'));
   await tab.run('(() => { const link = document.createElement("a"); link.href = "/"; document.body.append(link); link.click(); })()');
   await until("the notes", () => tab.run('document.body.innerText.includes("<b>water</b> the ferns!")'));
+  check(!app.said.includes("new certificate"), app.said);
   console.log("ok      after a restart: the session, the notes and the jobs");
 
   await until("the browser's code", () => tab.run("typeof signIn === 'function'"));

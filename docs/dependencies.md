@@ -48,6 +48,7 @@ These are the short names that [`app.py add`](start.md#add-remove-and-update-lib
 | An API that keeps records in files | `api`, `store`, `store-files` |
 | An API with PostgreSQL | `api`, `store`, `store-postgres` |
 | Pages | `web` |
+| [Pages that keep records](records.md) in files | `web`, `store`, `store-files`, `json`, `rate-limit` |
 | Pages with passkey sign-in | `web`, `session`, `passkey`, and a store |
 | Pages and an API in one server | `web`, `api` |
 | Live updates, in any of these | Add `websocket` |
@@ -55,6 +56,7 @@ These are the short names that [`app.py add`](start.md#add-remove-and-update-lib
 | Email, from any of these | Add `email`, and `jobs` to send it in the background |
 | Calls to `https://` addresses, from any of these | Add `tls`. It is experimental |
 | Serving `https://` without a proxy, in any of these | Add `tls`. It is experimental |
+| Certificates from Let's Encrypt for that | Add `certificates`, which brings `tls`. It is experimental |
 
 ## The parts, one at a time
 
@@ -161,21 +163,30 @@ These two do not need a web server, so you can also use them in other programs, 
 
 ```mermaid
 flowchart TB
+    certificates["certificates<br/>from Let's Encrypt"]
     tls["tls<br/>encrypted connections"]
     http["http<br/>messages and connections"]
     crypto["crypto<br/>keys, ciphers and signatures"]
+    json["json"]
     base["base<br/>locks, time, random bytes"]
 
+    certificates --> tls
+    certificates --> json
+    certificates --> http
+    certificates --> crypto
+    certificates --> base
     tls --> http
     tls --> crypto
     tls --> base
     http --> base
 
     classDef box fill:none,stroke:#64748b,stroke-width:1.5px
-    class tls,http,crypto,base box
+    class certificates,tls,http,crypto,json,base box
 ```
 
-Nothing else depends on `tls`, and that includes the web server. `axum` accepts encrypted connections through a trait named `Accept` in `http`, and your app gives it the `Server` from `tls`. So an app contains `tls` only if it calls or serves `https://` addresses itself. An app behind a proxy does not.
+Only `certificates` depends on `tls`, and the web server does not. `axum` accepts encrypted connections through a trait named `Accept` in `http`, and your app gives it the `Server` from `tls`. So an app contains `tls` only if it calls or serves `https://` addresses itself. An app behind a proxy does not.
+
+`certificates` keeps a handle to that same `Server`, and gives it a new certificate when the old one gets old. The web server doesn't know about it.
 
 ## The complete list
 
@@ -203,6 +214,7 @@ Nothing else depends on `tls`, and that includes the web server. `axum` accepts 
 | [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey) | Sign-in with a fingerprint, a face scan or a security key | `rattle-framework-json`, `rattle-framework-crypto`, `rattle-framework-base` |
 | [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email) | Sends email through a mail program | `rattle-framework-html`, `rattle-framework-base` |
 | [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls) | Calls and serves `https://` addresses with TLS 1.3. Experimental | `rattle-framework-http`, `rattle-framework-crypto`, `rattle-framework-base` |
+| [rattle-framework-certificates](https://github.com/jtrefry/rattle-framework-certificates) | Gets certificates from Let's Encrypt, and renews them while the app runs. Experimental | `rattle-framework-tls`, `rattle-framework-http`, `rattle-framework-json`, `rattle-framework-crypto`, `rattle-framework-base` |
 | **Foundation** | | |
 | [rattle-framework-http](https://github.com/jtrefry/rattle-framework-http) | Reads and writes HTTP, and calls other servers | `rattle-framework-base` |
 | [rattle-framework-base](https://github.com/jtrefry/rattle-framework-base) | Locks, threads, clocks, random bytes and base64, in versions that cannot panic | |

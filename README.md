@@ -51,7 +51,7 @@ This repo is the best place to start. It explains how everything fits together, 
 
 ## Start here
 
-The script creates a small app that already works, with tests. You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. Clone this repository, create the app, and run its tests.
+The script creates a small app that already works, with tests. You need x86-64 Linux, `git`, `python3`, a C compiler, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. [These commands](docs/start.md#what-does-my-computer-need) install them on Ubuntu or Debian. Clone this repository, create the app, and run its tests.
 
 ```sh
 git clone https://github.com/jtrefry/rattle-framework
@@ -108,7 +108,7 @@ Each library does one job, so your app includes only what it uses. For example, 
 4. **Everything a typical app needs,** from sign-in to background jobs.
 5. **Built for AI agents, and easy for people to read.**
 6. **Easy to test, and proven never to panic.**
-7. **An app can use `https://` by itself.** Calling other servers and serving visitors both work as an experiment. Getting a certificate automatically is [planned](docs/plans/tls.md).
+7. **An app can use `https://` by itself.** Calling other servers, serving visitors, and getting certificates from Let's Encrypt all work as an experiment. [The plan](docs/plans/tls.md) says what comes next.
 
 [The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) records the work that is done.
 
@@ -127,6 +127,8 @@ Build me [your idea] with Rattle, on this x86-64 Linux machine. Read
 https://raw.githubusercontent.com/jtrefry/rattle-framework/main/llms.txt first, and start
 the app with its script. Tell me if I ask for something that is only planned.
 ```
+
+When it is time to show it to the world, [Put your app online](docs/deploy.md) has each step, and says which ones only you can do.
 
 ## Before you use it in production
 
