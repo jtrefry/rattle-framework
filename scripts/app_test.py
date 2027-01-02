@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -50,6 +51,22 @@ class Plain(unittest.TestCase):
         self.assertIn('"mine"', twice)
         self.assertNotIn("rattle_framework_store", twice)
         self.assertEqual(once, script.module_file(twice, ["rattle-framework-store"]))
+
+    def test_it_says_which_programs_a_computer_lacks(self):
+        with tempfile.TemporaryDirectory() as empty, mock.patch.dict(os.environ, {"PATH": empty}):
+            os.environ.pop("CC", None)
+            said = "\n".join(script.missing_here())
+            self.assertIn("There is no bazel", said)
+            self.assertIn("There is no C compiler", said)
+            for name in ("bazel", "gcc", "my-cc"):
+                (Path(empty) / name).write_text("#!/bin/sh\n")
+                (Path(empty) / name).chmod(0o755)
+            self.assertNotIn("There is no", "\n".join(script.missing_here()))
+            # Bazel takes the compiler that CC names, and no other.
+            (Path(empty) / "gcc").unlink()
+            self.assertIn("There is no C compiler", "\n".join(script.missing_here()))
+            os.environ["CC"] = "my-cc"
+            self.assertNotIn("There is no C compiler", "\n".join(script.missing_here()))
 
     def test_every_starting_app_has_versions_and_templates(self):
         for kinds, names in script.START.items():
@@ -121,7 +138,7 @@ class WholeApp(unittest.TestCase):
     def wrong(self, app):
         """What `check` finds, but for the machine that this test runs on."""
         _, said = self.tell(app, "check")
-        return [line for line in said.splitlines() if not re.match("There is no bazel|Rattle builds on|Everything that", line)]
+        return [line for line in said.splitlines() if not re.match("There is no bazel|There is no C compiler|Rattle builds on|Everything that", line)]
 
     def test_new_add_remove_and_check(self):
         app = self.new("notes", "--api")

@@ -33,6 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 GITHUB = "https://github.com/"
 FRAMEWORK = "rattle-framework"
+GUIDE = f"{GITHUB}jtrefry/{FRAMEWORK}/blob/main/docs/start.md#what-does-my-computer-need"
 # The repos with a second library, in the folder core/.
 CORES = {"rattle-framework-axum": "axum_core", "rattle-framework-tls": "tls_core"}
 SCRIPT = f"python3 libs/{FRAMEWORK}/scripts/app.py"
@@ -233,6 +234,9 @@ def new(folder, kinds):
     setup(app, START[tuple(kinds)])
     git("add", "--all", folder=app)
     print(f"\n{name} is ready. Next:\n\n    cd {folder}\n    bazel test //...\n\nREADME.md there says how to run it. Nothing is committed yet.")
+    missing = missing_here()
+    if missing:
+        print("\nBefore you build it:\n\n" + "\n".join(missing))
 
 
 def update(app):
@@ -246,6 +250,19 @@ def update(app):
     # The newest script knows its own set best.
     os.chdir(app)
     os.execv(sys.executable, [sys.executable, str(folder / "scripts/app.py"), "setup"])
+
+
+def missing_here():
+    """What this computer needs before it can build an app."""
+    found = []
+    if shutil.which("bazel") is None:
+        found.append(f"There is no bazel. Install Bazelisk under that name: {GUIDE}")
+    # Bazel asks for one before it builds anything, and its own message is easy to miss.
+    if shutil.which(os.environ.get("CC") or "gcc") is None:
+        found.append("There is no C compiler, and Bazel stops without one. On Ubuntu or Debian, run: sudo apt-get install -y build-essential")
+    if sys.platform != "linux" or os.uname().machine != "x86_64":
+        found.append("Rattle builds on x86-64 Linux, and this is not one")
+    return found
 
 
 def problems(app):
@@ -276,11 +293,7 @@ def problems(app):
     for kind, rule in re.findall(r"^(rattle_binary|rattle_library)\((.*?)^\)", build, re.M | re.S):
         if re.search(r"proved *= *False", rule):
             found.append(f"BUILD.bazel has a {kind} with proved = False. Only a rattle_test may have that")
-    if shutil.which("bazel") is None:
-        found.append("There is no bazel. Install Bazelisk under that name: https://github.com/bazelbuild/bazelisk")
-    if sys.platform != "linux" or os.uname().machine != "x86_64":
-        found.append("Rattle builds on x86-64 Linux, and this is not one")
-    return found
+    return found + missing_here()
 
 
 def main():

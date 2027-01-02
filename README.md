@@ -51,7 +51,7 @@ This repo is the best place to start. It explains how everything fits together, 
 
 ## Start here
 
-The script creates a small app that already works, with tests. You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. Clone this repository, create the app, and run its tests.
+The script creates a small app that already works, with tests. You need x86-64 Linux, `git`, `python3`, a C compiler, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. [These commands](docs/start.md#what-does-my-computer-need) install them on Ubuntu or Debian. Clone this repository, create the app, and run its tests.
 
 ```sh
 git clone https://github.com/jtrefry/rattle-framework

@@ -10,9 +10,26 @@ Apps created with rattle-framework use this script and those submodules. If you 
 
 An app has to list every library it uses, including the libraries that those libraries need, in versions that work together. The script does that listing for you. It uses versions that we have tested together.
 
+## What does my computer need?
+
+It has to run x86-64 Linux, and it needs `git`, `python3`, a C compiler, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. None of our code is written in C, but Bazel stops without a C compiler.
+
+On an empty Ubuntu or Debian, these commands install all of them:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y git python3 curl build-essential
+curl -fsSL -o bazel https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-amd64
+echo "fd8fdff418a1758887520fa42da7e6ae39aefc788cf5e7f7bb8db6934d279fc4  bazel" | sha256sum -c
+sudo install -m 755 bazel /usr/local/bin/bazel
+rm bazel
+```
+
+The line with `sha256sum` checks that you got the right file. It has to say `bazel: OK`.
+
 ## How do I create an app?
 
-You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. Clone this repository, then run the script. The `--web` option creates a website.
+Your computer needs [a few programs](#what-does-my-computer-need) first. Then clone this repository and run the script. The `--web` option creates a website.
 
 ```sh
 git clone https://github.com/jtrefry/rattle-framework

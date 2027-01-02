@@ -4,7 +4,7 @@
 
 ## Start an app
 
-On x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`:
+On x86-64 Linux, with git, python3, a C compiler, and Bazelisk installed as `bazel` ([commands for an empty Ubuntu](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/start.md)):
 
 ```
 git clone https://github.com/jtrefry/rattle-framework

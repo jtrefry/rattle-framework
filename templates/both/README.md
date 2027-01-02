@@ -10,7 +10,7 @@ The compiler proves that the code cannot crash from a coding mistake, and that e
 
 ## Run it
 
-You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`.
+You need x86-64 Linux, `git`, `python3`, a C compiler, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. [These commands](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md#what-does-my-computer-need) install them on Ubuntu or Debian.
 
 ```sh
 bazel test //...          # the first build takes 10 minutes or more
