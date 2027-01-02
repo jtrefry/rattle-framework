@@ -232,7 +232,9 @@ await finish(async () => {
   check((await stop(app)) === 0, `it did not stop well: ${app.said}`);
   await mail.come();
   app = await serve();
-  await until("the mails", () => mail.mails.length === 2);
+  // If the app was just trying one when it stopped, that job comes back after the 60
+  // seconds for which the app had taken it.
+  await until("the mails", () => mail.mails.length === 2, 75);
   check(mail.mails.every((text) => text.includes("Subject: A new note\r\n")), mail.mails[0]);
   await tab.send("Page.reload");
   await until("still signed in", () => tab.run('document.body.innerText.includes("Welcome")'));

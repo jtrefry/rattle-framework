@@ -23,9 +23,9 @@ export function start(command, words, env) {
   return child;
 }
 
-/** Wait until `check` gives something. */
-export async function until(what, check) {
-  const end = Date.now() + 15000;
+/** Wait until `check` gives something, for at most this many seconds. */
+export async function until(what, check, seconds = 15) {
+  const end = Date.now() + seconds * 1000;
   let last;
   while (Date.now() < end) {
     try {
