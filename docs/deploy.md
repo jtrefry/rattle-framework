@@ -36,6 +36,7 @@ Nobody needs an account at Let's Encrypt.
 |---|---|---|
 | For | **Any website that matters,** for example one with accounts, personal data or payments | Experiments |
 | State | Used by many websites for years | **Experimental.** No outside expert has reviewed [our TLS](plans/tls.md) yet |
+| Many connections | Copes with thousands that do nothing | Serves 256 at a time, and one address gets at most half of them |
 | Programs on the server | Two | One |
 | Certificates | Caddy gets and renews them | The app gets and renews them |
 
@@ -226,12 +227,12 @@ Environment=CERTIFICATES=test
 **Start with the test server of Let's Encrypt,** as the last line says. The real one allows only five failed checks of a name in an hour. Start the app again, as in step 3, and wait for this line in the log. It usually takes a few seconds:
 
 ```
-certificates: example.com has a new certificate for 89 days
+certificates: example.com has a new certificate for 89 days, from acme-staging-v02.api.letsencrypt.org
 ```
 
 If there is another message, [the README of rattle-framework-certificates](https://github.com/jtrefry/rattle-framework-certificates#if-something-goes-wrong) explains it. Most often, the name doesn't lead to the server, or the firewall is closed.
 
-When the line is there, delete `Environment=CERTIFICATES=test` from the service, and start the app once more with all commands of step 3. Without the first one, systemd would go on with the old settings. The same line appears again, and this certificate is one that browsers trust.
+When the line is there, delete `Environment=CERTIFICATES=test` from the service, and start the app once more with all commands of step 3. Without the first one, systemd would go on with the old settings. The same line appears again, now with `acme-v02` in place of `acme-staging-v02`, and this certificate is one that browsers trust.
 
 ## 5. Check that it works
 

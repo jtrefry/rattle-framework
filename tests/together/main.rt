@@ -18,7 +18,7 @@ use std::time::Duration;
 use api::{setting, ApiKey, Config, HasKeys, Keys};
 use axum::http::{Limits, Response, StatusCode};
 use axum::{with, Answered, Cookies, HttpError, Https, IntoResponse, Json, Mutex, Path, State, With};
-use certificates::{Authority, Certificates};
+use certificates::{Authority, Certificates, Terms};
 use email::{Address, Mail, Message, Relay};
 use json::{FromJson, Schema, ToJson};
 use passkey::{Passkey, PasskeyError, Passkeys};
@@ -330,7 +330,7 @@ fn encryption(website: &str, port: u16) -> io::Result<Option<tls::Server>> {
     let directory = setting("AUTHORITY", "");
     if !directory.is_empty() {
         let root = Some(std::fs::read_to_string(setting("AUTHORITY_ROOT", ""))?);
-        let authority = Authority { directory, root, port };
+        let authority = Authority { directory, root, port, terms: Terms::Accepted };
         let folder = PathBuf::from(setting("CERTIFICATES", "certificates"));
         return Certificates { names: vec![website.to_string()], folder, authority }.start().map(Some);
     }

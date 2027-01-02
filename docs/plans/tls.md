@@ -26,7 +26,7 @@ Each step is useful without the next one.
 |---|---|---|
 | 1 | Call `https://` addresses | Built, experimental |
 | 2 | Serve `https://` itself, with a certificate that you have | Built, experimental |
-| 3 | Get a free certificate from Let's Encrypt, and renew it | Planned |
+| 3 | Get a free certificate from Let's Encrypt, and renew it | Built, experimental, and not tried with Let's Encrypt itself yet |
 
 ### Step 1: calls to other servers
 
