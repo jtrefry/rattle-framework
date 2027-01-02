@@ -106,7 +106,7 @@ rustls does not contain any cryptography itself. It uses other libraries for tha
 
 **AES will be slow at first.** Processors have instructions for AES, but [Rattle does not let a program use them](https://github.com/anthropics/rattle/blob/main/rattle/logic/assembly/README.md) yet. We still need it: TLS 1.3 requires it, and some servers offer nothing else. Our client asks for ChaCha20 first.
 
-**We have to follow the originals.** When rustls or one of the others fixes a security problem, our port may have the same one. Each library's `NOTICE` says which version the code came from. Before step 1 is published, a job will look for new security advisories every day and open an issue.
+**We have to follow the originals.** When rustls or one of the others fixes a security problem, our port may have the same one. Each library's `NOTICE` says which version the code came from. Once a day, [a job](../../.github/workflows/advisories.yml) looks for new security advisories and opens an issue for each one. [`advisories.json`](../../advisories.json) lists those that we have looked into, and says why our code does not have the problem.
 
 ## What is proven, and what is tested
 

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+
+# Once a day, look for security problems that were found in the projects we port
+# code from, such as rustls. Our code may have the same ones, so this opens an
+# issue for each new problem. advisories.json has our answers to the others.
+#
+# To start it by hand: Actions, Security advisories, Run workflow.
+name: Security advisories
+
+on:
+  schedule:
+    - cron: "41 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: advisories
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Look for new advisories
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out rattle-framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Open an issue for each one that nobody has answered
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/advisories.py issues
