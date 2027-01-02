@@ -6,12 +6,12 @@
     "sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"
   },
   "libraries": {
-    "rattle-framework-axum": "26cd1a4dde9d84c70219d13f4962bb1eaf6ac52b",
+    "rattle-framework-axum": "377321efad0d4d0f5578aee72dbdd9c96d0b645b",
     "rattle-framework-base": "9fe6452c4614fe0f56a314369c6937a222251d77",
     "rattle-framework-crypto": "b52a5a18dd65018d7a060c280c2c583095a41447",
     "rattle-framework-email": "3856d8dd4449c807150663bd79b4f4b5d7e408a4",
     "rattle-framework-gzip": "4e6690b65845fe971b089f101c4a39dbfb3375bf",
-    "rattle-framework-html": "15073e7fb9d1f01dc8b91c0e0afc364ba7da3cf2",
+    "rattle-framework-html": "7099844a4554a71064df76a876485344a948cacf",
     "rattle-framework-http": "23e15c617746b7e3cfe2dea076797266fdcd3ffa",
     "rattle-framework-jobs": "ba6eff19f4a75ac812205c2516dbac7981a89513",
     "rattle-framework-json": "4b24321b9844721446b1f21289b94ab997fe54a6",
