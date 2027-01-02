@@ -118,6 +118,14 @@ jobs:
           cd ../my-app
           python3 libs/rattle-framework/tests/online/check.py ${{ matrix.online }} "$HOME/bin/pebble" "$RUNNER_TEMP/caddy.deb"
 
+      - name: Build the guest book of docs/records.md, and test it
+        if: matrix.online == 'web'
+        run: |
+          cd ../my-app
+          sed -n '/^python3 .*app.py add /p' libs/rattle-framework/docs/records.md | bash -eux
+          cp libs/rattle-framework/tests/records/*.rt src/
+          bazel test //... --test_output=errors
+
   # One app with every library: their own tests with the versions that an app
   # gets, and then the app itself, which a person would use in a browser.
   together:

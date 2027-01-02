@@ -319,6 +319,9 @@ def main():
         more = [full_name(name) for name in asked.library]
         setup(app, sorted({*names, *more}))
         print("In BUILD.bazel, LIBRARIES has them already. Read: " + ", ".join(f"libs/{name}/README.md" for name in more))
+        others = sorted(set(with_needs(more)) - set(chosen(app)))
+        if others:
+            print(f"These came along. Before your own code uses one, add it too: {', '.join(name.removeprefix('rattle-framework-') for name in others)}")
     elif asked.command == "remove":
         gone = {long_name(name) for name in asked.library}
         if gone - set(names):

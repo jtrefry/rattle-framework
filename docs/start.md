@@ -44,7 +44,9 @@ bazel test //...
 | A JSON API | `--api` |
 | Both in one server. The example keeps its data in files | `--web --api` |
 
-The first build takes 10 minutes or more, because it also checks the proofs of Rattle's own library. Later builds are much faster.
+The first build takes 10 minutes or more, because it also checks the proofs of Rattle's own library. Let it finish before you change a file. A mistake in your code would stop the build, and the longest proof would start again from the beginning. Later builds are much faster.
+
+A build that fails can still end with a line such as `//:test PASSED`. So look for lines that start with `error:`, or check the exit code.
 
 The folder takes about 1.1 GB on your disk. Almost all of that is Rattle itself, with its compiler and proofs. Our libraries add less than 10 MB.
 
@@ -52,7 +54,9 @@ You can delete the first clone of `rattle-framework` afterwards. Your app has it
 
 ## How do I add, remove, and update libraries?
 
-[What you can use](features.md) lists all the libraries. Run these commands in your app's folder. The script adds any other libraries that the one you named needs, and it writes `MODULE.bazel` for you.
+[What you can use](features.md) lists all the libraries. Run these commands in your app's folder. The script also fetches any other libraries that the one you named needs, and it writes `MODULE.bazel` for you.
+
+Your own code can use only the libraries that you named yourself. If it says `use json::ToJson;`, add `json`, even if another library has brought it along.
 
 | Command | What it does |
 |---|---|
@@ -62,6 +66,10 @@ You can delete the first clone of `rattle-framework` afterwards. Your app has it
 | `python3 libs/rattle-framework/scripts/app.py check` | Checks that everything is in place, and tells you how to fix what is not |
 
 An update can include breaking changes. The pull requests of each library describe them.
+
+## How do I build pages that save something?
+
+[Pages that keep records](records.md) explains it with a complete program: a form, records in files, a list with pages, and a limit for how often someone can write.
 
 ## How do I put my app online?
 
@@ -75,6 +83,10 @@ Git does not download submodules by default. After you clone the app, initialize
 git submodule update --init libs/rattle-framework
 python3 libs/rattle-framework/scripts/app.py setup
 ```
+
+## What do I commit?
+
+Everything in the folder, including `MODULE.bazel.lock`, which Bazel writes at the first build. Git keeps only the commit of each library, and not its files. `.gitignore` leaves out what Bazel builds.
 
 ## What is in the folder?
 

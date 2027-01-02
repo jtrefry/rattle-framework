@@ -151,6 +151,10 @@ class WholeApp(unittest.TestCase):
 
         code, said = self.tell(app, "add", "session", "store-postgres")
         self.assertEqual(code, 0, said)
+        # An app can't use what it didn't name.
+        came_along = re.search("add it too: (.*)", said)[1].split(", ")
+        # It has named json already.
+        self.assertEqual(came_along, ["base", "crypto", "http", "postgres", "store"])
         self.assertTrue((app / "libs/rattle-framework-postgres/README.md").is_file())
         self.assertIn('"@rattle_framework_store_postgres//:store_postgres"', (app / "libraries.bzl").read_text())
         self.assertEqual(self.wrong(app), [])

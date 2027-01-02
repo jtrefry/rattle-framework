@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: MIT
+
+use axum::http::{HeaderMap, Method, Request, Response, Uri, Version};
+use store::Store;
+
+use crate::{app, save, App, Entry};
+
+fn send(app: &App, method: Method, path: &str, form: &str) -> Response {
+    let mut headers = HeaderMap::new();
+    headers.insert("Content-Type", "application/x-www-form-urlencoded").unwrap();
+    axum::call(app, &Request::new(method, Uri::parse(path).unwrap(), Version::Http11, headers, form.as_bytes().to_vec()))
+}
+
+fn text(response: &Response) -> String {
+    String::from_utf8(response.body().to_vec()).unwrap()
+}
+
+fn page(app: &App, path: &str) -> String {
+    let response = send(app, Method::Get, path, "");
+    assert_eq!(response.status().as_u16(), 200);
+    text(&response)
+}
+
+#[test]
+fn an_entry_is_kept_and_escaped_and_the_newest_is_first() {
+    // In memory, so that the test leaves nothing behind.
+    let app = app(Store::memory());
+    assert_eq!(send(&app, Method::Post, "/entries", "name=Ada&text=Hello").status().as_u16(), 303);
+    assert_eq!(send(&app, Method::Post, "/entries", "name=%3Cb%3E&text=Hi").status().as_u16(), 303);
+    let page = page(&app, "/");
+    let ada = page.find("<li><strong>Ada</strong>: Hello</li>").unwrap();
+    assert!(page.find("<li><strong>&lt;b&gt;</strong>: Hi</li>").unwrap() < ada, "{page}");
+}
+
+#[test]
+fn a_mistake_shows_the_form_again_with_what_was_typed() {
+    let app = app(Store::memory());
+    for (form, kept) in [("name=Ada&text=+", r#"value="Ada""#), (&format!("name=&text={}", "x".repeat(201)), "xxx")] {
+        let answer = send(&app, Method::Post, "/entries", form);
+        assert_eq!(answer.status().as_u16(), 400);
+        assert!(text(&answer).contains("Please fill in both") && text(&answer).contains(kept));
+    }
+    assert!(!page(&app, "/").contains("<li>"));
+    // Each of these characters has two bytes.
+    let most = format!("name={}&text=Hi", "%C3%A9".repeat(200));
+    assert_eq!(send(&app, Method::Post, "/entries", &most).status().as_u16(), 303);
+}
+
+#[test]
+fn older_entries_are_on_the_next_page() {
+    let app = app(Store::memory());
+    for number in 1..=51 {
+        save(&app.store, &Entry { name: format!("Number {number}."), text: "Hi".to_string() }).unwrap();
+    }
+    let first = page(&app, "/");
+    assert!(first.contains("Number 51.") && first.contains("Number 2.") && !first.contains("Number 1."));
+    let start = first.find("/?after=").unwrap();
+    let link: String = first[start..].chars().take_while(|letter| *letter != '"').collect();
+    let second = page(&app, &link);
+    assert!(second.contains("Number 1.") && !second.contains("Number 2.") && !second.contains("/?after="));
+}
+
+#[test]
+fn only_writing_has_a_limit() {
+    let app = app(Store::memory());
+    for count in 0..12 {
+        let status = send(&app, Method::Post, "/entries", "name=Ada&text=Hi").status().as_u16();
+        assert_eq!(status, if count < 10 { 303 } else { 429 });
+    }
+    assert!(page(&app, "/").contains("Ada"));
+}
+
+#[test]
+fn the_style_is_in_the_program() {
+    let app = app(Store::memory());
+    let path = app.assets.path("style.css").unwrap();
+    assert!(page(&app, "/").contains(&path) && page(&app, &path).contains("font-family"));
+}

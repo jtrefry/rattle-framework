@@ -48,6 +48,7 @@ These are the short names that [`app.py add`](start.md#add-remove-and-update-lib
 | An API that keeps records in files | `api`, `store`, `store-files` |
 | An API with PostgreSQL | `api`, `store`, `store-postgres` |
 | Pages | `web` |
+| [Pages that keep records](records.md) in files | `web`, `store`, `store-files`, `json`, `rate-limit` |
 | Pages with passkey sign-in | `web`, `session`, `passkey`, and a store |
 | Pages and an API in one server | `web`, `api` |
 | Live updates, in any of these | Add `websocket` |

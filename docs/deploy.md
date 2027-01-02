@@ -59,7 +59,7 @@ Some apps read other files while they run, such as pictures or scripts for the b
 
 ## 2. Write down the secrets
 
-Keys and passwords are in a file that only the administrator can read. They are never in the code or in the repository.
+Keys and passwords are in a file that only the administrator can read. They are never in the code or in the repository. An app that was made with `--web` has none at first. If yours still has none, skip this step, and leave out the line with `EnvironmentFile` in the next one.
 
 ```sh
 sudo install -m 600 /dev/null /etc/my-app.env
@@ -231,7 +231,7 @@ certificates: example.com has a new certificate for 89 days
 
 If there is another message, [the README of rattle-framework-certificates](https://github.com/jtrefry/rattle-framework-certificates#if-something-goes-wrong) explains it. Most often, the name doesn't lead to the server, or the firewall is closed.
 
-When the line is there, delete `Environment=CERTIFICATES=test` from the service, and start the app once more. The same line appears again, and this certificate is one that browsers trust.
+When the line is there, delete `Environment=CERTIFICATES=test` from the service, and start the app once more with all commands of step 3. Without the first one, systemd would go on with the old settings. The same line appears again, and this certificate is one that browsers trust.
 
 ## 5. Check that it works
 
