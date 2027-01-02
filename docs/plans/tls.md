@@ -33,7 +33,7 @@ Each step is useful without the next one.
 This comes first because most of the planned features need it, and because it is the safest place to start. The keys are new for every connection, so there is little to gain from attacking one.
 
 - Add the missing cryptography to `rattle-framework-crypto`. The table below lists it.
-- Create `rattle-framework-tls` with the client side of TLS 1.3.
+- Create `rattle-framework-tls` with the client side of TLS 1.2 and 1.3.
 - Check the server's certificate against the list of trusted authorities that comes with Linux. The call fails if the certificate is for another name, has expired, or was not issued by one of them. A function that skips this check has a name that makes the risk obvious.
 
 **It is done when** it passes its tests, it can call a list of well-known services, and a small app in `tests/together` uses it. It is marked as experimental until an expert from outside the project has reviewed it.
@@ -42,7 +42,7 @@ This comes first because most of the planned features need it, and because it is
 
 The server has a private key that stays the same for months. Somebody who finds it out can pretend to be your website, so this step needs the most care.
 
-- Add the server side to `rattle-framework-tls`, and signing with a P-256 key to `rattle-framework-crypto`.
+- Add the server side of both versions to `rattle-framework-tls`, and signing with a P-256 key to `rattle-framework-crypto`.
 - Let `rattle-framework-axum` accept encrypted connections. It must not depend on `rattle-framework-tls`, because an app behind a proxy should not contain it.
 - Send visitors who use `http://` to the `https://` address.
 - Look at the machine code that handles the private key, and check that neither a branch nor a memory address depends on the key.
@@ -59,6 +59,12 @@ Without this step, many people would still choose Caddy, because it gets certifi
 
 **It is done when** it works with the test server of Let's Encrypt, and a renewal in a running app does not interrupt its visitors.
 
+## Which versions of TLS
+
+We support TLS 1.2 and TLS 1.3, as rustls does. Many services still use 1.2, and an app has to be able to call them. If both sides support 1.3, they use it.
+
+TLS 1.2 has some old options that attackers have broken, such as encryption in CBC mode, key exchange with RSA, compression and renegotiation. rustls leaves them out, and so do we. A server that offers only those options can't be called. We also leave out TLS 1.0 and 1.1, for the same reason.
+
 ## Where the code comes from
 
 Every license here allows us to port the code if we keep the notice. `rattle-framework-crypto` has done this before: its SHA-2, HMAC and PBKDF2 come from RustCrypto.
@@ -69,14 +75,14 @@ Every license here allows us to port the code if we keep the notice. `rattle-fra
 | Reading and checking certificates | [webpki](https://github.com/rustls/webpki) | ISC | 1 |
 | Deriving keys (HKDF) | [RustCrypto](https://github.com/RustCrypto/KDFs) | Apache 2.0 or MIT | 1 |
 | Encryption with ChaCha20-Poly1305 and AES-GCM | [RustCrypto](https://github.com/RustCrypto/AEADs) | Apache 2.0 or MIT | 1 |
-| Key exchange with X25519 | [fiat-crypto](https://github.com/mit-plv/fiat-crypto), for the arithmetic | MIT, Apache 2.0 or BSD | 1 |
+| Key exchange with X25519 and P-256 | [fiat-crypto](https://github.com/mit-plv/fiat-crypto), for the arithmetic | MIT, Apache 2.0 or BSD | 1 |
 | Checking RSA signatures | [RustCrypto](https://github.com/RustCrypto/RSA) | Apache 2.0 or MIT | 1 |
 | Checking P-384 signatures | [RustCrypto](https://github.com/RustCrypto/elliptic-curves) | Apache 2.0 or MIT | 1 |
 | Signing with P-256 | [fiat-crypto](https://github.com/mit-plv/fiat-crypto), for the arithmetic | MIT, Apache 2.0 or BSD | 2 |
 
 rustls does not contain any cryptography itself. It uses other libraries for that, and they are mostly C and assembly, which we can't port. That is why this table has more than one source. We check P-256 signatures already, for passkeys.
 
-**AES will be slow at first.** Processors have instructions for AES, but [Rattle does not let a program use them](https://github.com/anthropics/rattle/blob/main/rattle/logic/assembly/README.md) yet. TLS 1.3 requires AES, so we include it, but our client asks for ChaCha20 first.
+**AES will be slow at first.** Processors have instructions for AES, but [Rattle does not let a program use them](https://github.com/anthropics/rattle/blob/main/rattle/logic/assembly/README.md) yet. We still need it: TLS 1.3 requires it, and some servers offer nothing else. Our client asks for ChaCha20 first.
 
 **We have to follow the originals.** When rustls or one of the others fixes a security problem, our port may have the same one. Each library's `NOTICE` says which version the code came from. Before step 1 is published, a job will look for new security advisories every day and open an issue.
 
@@ -86,7 +92,8 @@ rustls does not contain any cryptography itself. It uses other libraries for tha
 |---|---|
 | Can a server or a visitor crash the app with bad data? | The compiler proves that this can't cause a panic, as in all of our libraries |
 | Does the cryptography give the right answers? | Official test values, Google's [Wycheproof](https://github.com/C2SP/wycheproof) cases, and comparisons with OpenSSL |
-| Does it work with other software? | Connections to OpenSSL and to rustls, in every direction that the step supports |
+| Does it work with other software? | Connections to OpenSSL and to rustls, with both versions of TLS |
+| Can an attacker make both sides use the older version? | Tests that change the messages on the way. The connection has to fail |
 | Does it refuse a bad certificate? | One test for each rule, with a certificate that breaks only that rule |
 | Would the tests notice a mistake? | We put mistakes in on purpose, and a test has to fail each time |
 | Can somebody learn a key by measuring how long things take? | **We can't prove this.** Rattle [makes no promises about timing](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md). We write the code to avoid it, and look at the machine code of the parts that use a key |
@@ -129,7 +136,6 @@ We decided where each of these goes now, so that they fit in later without chang
 
 ## What we leave out at first
 
-- **TLS 1.2.** Version 1.3 is simpler and safer. We add 1.2 if a service that many apps need still requires it.
 - **Checking whether a certificate was revoked.**
 - **Certificates that identify the caller.**
 - **Sending data before the handshake is finished.** An attacker could send that data a second time.
