@@ -110,11 +110,32 @@ def targets(name):
     return [label(name)] + (["@rattle_framework_axum//core:axum_core"] if name == "rattle-framework-axum" else [])
 
 
-def write_registry(folder, name, version, module, path):
-    """The entry that a registry has for this archive, but with the file on this disk."""
+def older(found, clones):
+    """The older versions that a library still asks for, and the MODULE.bazel of each.
+
+    email 0.4.1 asks for html 0.4.1. Bazel takes html 0.4.2 if that is there, but
+    it also reads the MODULE.bazel of 0.4.1, so a registry needs both."""
+    have, left = {}, [asked for _own, asked in found.values()]
+    while left:
+        for name, version in left.pop().items():
+            if name not in found or version == found[name][0] or version in have.get(name, {}):
+                continue
+            commit = tagged(clones[name], version)
+            if not commit:
+                sys.exit(f"A library asks for {name} {version}, which was never released")
+            text = run("git", "-C", str(clones[name]), "show", f"{commit}:MODULE.bazel") + "\n"
+            have.setdefault(name, {})[version] = text
+            left.append(declared(text)[1])
+    return have
+
+
+def write_registry(folder, name, version, module, path, before):
+    """The entry that a registry has for this archive, but with the file on this disk. `before` has its older versions."""
     entry = folder / "registry/modules" / module_of(name)
     digest = base64.b64encode(hashlib.sha256(path.read_bytes()).digest()).decode()
-    write(entry / "metadata.json", as_json({"homepage": f"{GITHUB}jtrefry/{name}", "versions": [version], "yanked_versions": {}}))
+    write(entry / "metadata.json", as_json({"homepage": f"{GITHUB}jtrefry/{name}", "versions": [*before, version], "yanked_versions": {}}))
+    for old, text in before.items():
+        write(entry / old / "MODULE.bazel", text)
     write(entry / version / "MODULE.bazel", module)
     write(entry / version / "source.json", as_json({"url": path.resolve().as_uri(), "integrity": f"sha256-{digest}", "strip_prefix": f"{module_of(name)}-{version}"}))
 
@@ -208,12 +229,13 @@ def pack(folder, names):
         for name in names:
             if old[name] and old[name] != mains[name]:
                 print(f"note: {name} {found[name][0]} is released already, and its main has newer commits that are not in it")
+        before = older(found, clones)
         released = {}
         for name in names:
             version = found[name][0]
             path = archive(name, commits[name], version, clones[name], folder)
             released[name] = {"version": version, "commit": commits[name], "file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-            write_registry(folder, name, version, modules[name], path)
+            write_registry(folder, name, version, modules[name], path, before.get(name, {}))
     write_try(folder, released)
     write(folder / "release.json", as_json(released))
     for name, one in released.items():

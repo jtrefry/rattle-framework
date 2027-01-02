@@ -123,6 +123,20 @@ class Release(unittest.TestCase):
         with mock.patch.object(release, "HERE", self.home):
             self.assertIn("docs/releases has no page", self.refused(release.publish, self.out))
 
+    def test_the_registry_has_an_older_version_that_a_library_asks_for(self):
+        asks = 'bazel_dep(name = "rattle_framework_base", version = "0.3.0")\n'
+        self.git(HTTP, "tag", "v0.3.0")
+        self.repo(BASE, module(BASE, "0.3.1"))
+        self.assertIn(f"asks for {BASE} 0.3.0, which was never released", self.refused(release.pack, self.home / "no", [HTTP]))
+        self.git(BASE, "tag", "v0.3.0", "main~1")
+        self.quietly(release.pack, self.out, [HTTP])
+        entry = self.out / "registry/modules/rattle_framework_base"
+        self.assertEqual(json.loads((entry / "metadata.json").read_text())["versions"], ["0.3.0", "0.3.1"])
+        self.assertEqual((entry / "0.3.0/MODULE.bazel").read_text(), module(BASE, "0.3.0"))
+        self.assertEqual((entry / "0.3.1/MODULE.bazel").read_text(), module(BASE, "0.3.1"))
+        self.assertEqual(json.loads((self.out / "release.json").read_text())[BASE]["version"], "0.3.1", "only the new version is released")
+        self.assertIn(asks, (self.out / "registry/modules/rattle_framework_http/0.3.0/MODULE.bazel").read_text())
+
     def test_versions_that_fit(self):
         for asked, has, answer in [("0.3.0", "0.3.0", True), ("0.3.0", "0.3.1", True), ("0.3.1", "0.3.0", False), ("0.3.0", "0.4.0", False), ("", "0.3.0", False)]:
             self.assertEqual(release.fits(asked, has), answer, (asked, has))
