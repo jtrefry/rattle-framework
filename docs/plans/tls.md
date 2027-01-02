@@ -33,7 +33,7 @@ Each step is useful without the next one.
 This comes first because most of the planned features need it, and because it is the safest place to start. The keys are new for every connection, so there is little to gain from attacking one.
 
 - Add the missing cryptography to `rattle-framework-crypto`. The table below lists it.
-- Create `rattle-framework-tls` with the client side of TLS 1.2 and 1.3.
+- Create `rattle-framework-tls` with the client side of TLS 1.3, including the quantum-safe key exchange.
 - Check the server's certificate against the list of trusted authorities that comes with Linux. The call fails if the certificate is for another name, has expired, or was not issued by one of them. A function that skips this check has a name that makes the risk obvious.
 
 **It is done when** it passes its tests, it can call a list of well-known services, and a small app in `tests/together` uses it. It is marked as experimental until an expert from outside the project has reviewed it.
@@ -42,7 +42,7 @@ This comes first because most of the planned features need it, and because it is
 
 The server has a private key that stays the same for months. Somebody who finds it out can pretend to be your website, so this step needs the most care.
 
-- Add the server side of both versions to `rattle-framework-tls`, and signing with a P-256 key to `rattle-framework-crypto`.
+- Add the server side to `rattle-framework-tls`, and signing with a P-256 key to `rattle-framework-crypto`.
 - Let `rattle-framework-axum` accept encrypted connections. It must not depend on `rattle-framework-tls`, because an app behind a proxy should not contain it.
 - Send visitors who use `http://` to the `https://` address.
 - Look at the machine code that handles the private key, and check that neither a branch nor a memory address depends on the key.
@@ -59,11 +59,31 @@ Without this step, many people would still choose Caddy, because it gets certifi
 
 **It is done when** it works with the test server of Let's Encrypt, and a renewal in a running app does not interrupt its visitors.
 
-## Which versions of TLS
+## Which version of TLS
 
-We support TLS 1.2 and TLS 1.3, as rustls does. Many services still use 1.2, and an app has to be able to call them. If both sides support 1.3, they use it.
+We support only TLS 1.3. TLS 1.2 has options that attackers have broken, and the group that maintains TLS [only accepts urgent security fixes for it](https://www.rfc-editor.org/rfc/rfc9851.html). So it will never get a quantum-safe key exchange. Leaving it out also means that there is less code to port and to check.
 
-TLS 1.2 has some old options that attackers have broken, such as encryption in CBC mode, key exchange with RSA, compression and renegotiation. rustls leaves them out, and so do we. A server that offers only those options can't be called. We also leave out TLS 1.0 and 1.1, for the same reason.
+An app can't call a service that offers only TLS 1.2. We expect few of those to be left by the time Rattle is ready for production. The error says that the other server does not support TLS 1.3.
+
+## The quantum-safe key exchange
+
+Somebody can record encrypted traffic today, and decrypt it in the future with a quantum computer. TLS 1.3 has a key exchange that protects against this, [X25519MLKEM768](https://www.rfc-editor.org/rfc/rfc10024.html). It does two exchanges at once. X25519 has been used for many years, and ML-KEM-768 is made to withstand quantum computers. An attacker has to break both.
+
+Our client offers it first, and our server chooses it whenever the visitor supports it. For other programs there are X25519 and P-256. An app can also be set to refuse every connection that is not quantum-safe.
+
+**Ordinary tests don't show whether it is right.** In 2026, [wolfSSL compared only a part of each message](https://nvd.nist.gov/vuln/detail/CVE-2026-10097) in its ML-KEM-1024, and an attacker could work out the private key. Everything still seemed to work. So step 1 is not done until each of these has been checked:
+
+| What has to be true | How we check it |
+|---|---|
+| It follows the standard, [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) | The official test values from NIST, and the ML-KEM cases of Wycheproof |
+| A message that was changed never gives the real key, and nothing shows that it was refused | We change every byte of a message, one at a time. Each time, the result has to be the other key that the standard asks for. A contract says that the comparison covers the whole message |
+| A public key that breaks the rules of the standard is refused | Keys with numbers that are too large, and keys of the wrong length |
+| The two parts are in the right order. In this exchange ML-KEM comes first, and in the similar ones it comes second | Connections to OpenSSL and to rustls, as the client and as the server |
+| A result of X25519 that is all zeros is refused | The Wycheproof cases that lead to it |
+| Every connection has new keys, from the random numbers of Linux | A test that compares the keys of many connections |
+| No division, branch or memory address depends on a secret. [A division has given away ML-KEM keys](https://kyberslash.cr.yp.to/) in other libraries | We look at the machine code, and repeat that when the compiler changes |
+
+The checks of the server's part belong to step 2.
 
 ## Where the code comes from
 
@@ -75,6 +95,8 @@ Every license here allows us to port the code if we keep the notice. `rattle-fra
 | Reading and checking certificates | [webpki](https://github.com/rustls/webpki) | ISC | 1 |
 | Deriving keys (HKDF) | [RustCrypto](https://github.com/RustCrypto/KDFs) | Apache 2.0 or MIT | 1 |
 | Encryption with ChaCha20-Poly1305 and AES-GCM | [RustCrypto](https://github.com/RustCrypto/AEADs) | Apache 2.0 or MIT | 1 |
+| Quantum-safe key exchange with ML-KEM-768 | [libcrux](https://github.com/celabshq/libcrux), whose version is formally verified | Apache 2.0 | 1 |
+| SHA-3, which ML-KEM needs | [RustCrypto](https://github.com/RustCrypto/hashes). We have its core already, for Keccak-256 | Apache 2.0 or MIT | 1 |
 | Key exchange with X25519 and P-256 | [fiat-crypto](https://github.com/mit-plv/fiat-crypto), for the arithmetic | MIT, Apache 2.0 or BSD | 1 |
 | Checking RSA signatures | [RustCrypto](https://github.com/RustCrypto/RSA) | Apache 2.0 or MIT | 1 |
 | Checking P-384 signatures | [RustCrypto](https://github.com/RustCrypto/elliptic-curves) | Apache 2.0 or MIT | 1 |
@@ -92,8 +114,8 @@ rustls does not contain any cryptography itself. It uses other libraries for tha
 |---|---|
 | Can a server or a visitor crash the app with bad data? | The compiler proves that this can't cause a panic, as in all of our libraries |
 | Does the cryptography give the right answers? | Official test values, Google's [Wycheproof](https://github.com/C2SP/wycheproof) cases, and comparisons with OpenSSL |
-| Does it work with other software? | Connections to OpenSSL and to rustls, with both versions of TLS |
-| Can an attacker make both sides use the older version? | Tests that change the messages on the way. The connection has to fail |
+| Does it work with other software? | Connections to OpenSSL and to rustls |
+| Does it refuse older versions of TLS? | Connections to an OpenSSL that offers only TLS 1.2. They have to fail |
 | Does it refuse a bad certificate? | One test for each rule, with a certificate that breaks only that rule |
 | Would the tests notice a mistake? | We put mistakes in on purpose, and a test has to fail each time |
 | Can somebody learn a key by measuring how long things take? | **We can't prove this.** Rattle [makes no promises about timing](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md). We write the code to avoid it, and look at the machine code of the parts that use a key |
@@ -136,6 +158,7 @@ We decided where each of these goes now, so that they fit in later without chang
 
 ## What we leave out at first
 
+- **Certificates with quantum-safe signatures.** A signature only has to hold while the connection is made, so recorded traffic is not at risk. We add them when public certificate authorities issue them.
 - **Checking whether a certificate was revoked.**
 - **Certificates that identify the caller.**
 - **Sending data before the handshake is finished.** An attacker could send that data a second time.
