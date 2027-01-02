@@ -128,6 +128,8 @@ https://raw.githubusercontent.com/jtrefry/rattle-framework/main/llms.txt first, 
 the app with its script. Tell me if I ask for something that is only planned.
 ```
 
+When it is time to show it to the world, [Put your app online](docs/deploy.md) has each step, and says which ones only you can do.
+
 ## Before you use it in production
 
 - **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of everything here.

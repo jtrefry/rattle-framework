@@ -34,6 +34,7 @@ Features marked **Planned** do not exist yet.
 | Calling `https://` addresses | **Experimental.** `Client` in [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls). No outside expert has reviewed it yet, so do not rely on it to protect anything |
 | Serving `https://` without a proxy | **Experimental.** [`run_https`](https://github.com/jtrefry/rattle-framework-axum#serve-https-without-a-proxy) in rattle-framework-axum, with a certificate that you have or that the next one gets. No outside expert has reviewed it yet, so put a proxy in front of any website that matters |
 | Getting and renewing certificates | **Experimental.** `Certificates` in [rattle-framework-certificates](https://github.com/jtrefry/rattle-framework-certificates) gets them from Let's Encrypt while the app runs |
+| Putting an app online | [A page with every step](deploy.md), with a proxy or without one |
 | A limit on how often somebody may call | [rattle-framework-rate-limit](https://github.com/jtrefry/rattle-framework-rate-limit) |
 | Live messages | [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket) |
 | File uploads | `Upload` in [rattle-framework-upload](https://github.com/jtrefry/rattle-framework-upload) |

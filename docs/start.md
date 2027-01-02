@@ -46,6 +46,10 @@ You can delete the first clone of `rattle-framework` afterwards. Your app has it
 
 An update can include breaking changes. The pull requests of each library describe them.
 
+## How do I put my app online?
+
+[Put your app online](deploy.md) goes through it step by step: the server, the service that keeps the app running, and `https://`. It also says what an AI agent can do for you, and what only you can do.
+
 ## How do I clone an app that already exists?
 
 Git does not download submodules by default. After you clone the app, initialize the framework submodule, then run setup so the other libraries are present.

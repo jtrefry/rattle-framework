@@ -19,7 +19,7 @@ bazel run //:APP_TARGET     # then open http://localhost:3000
 
 Set `PORT` to use another port.
 
-The server accepts connections only from the same machine. To make it public, put a proxy that provides HTTPS in front of it, such as Caddy.
+The server accepts connections only from the same machine. To make it public, follow [Put your app online](https://github.com/jtrefry/rattle-framework/blob/main/docs/deploy.md).
 
 ## After you clone this repo
 

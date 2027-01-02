@@ -148,6 +148,25 @@ class WholeApp(unittest.TestCase):
         self.assertEqual(self.tell(app, "add", "store-postgres")[0], 0)
         self.assertEqual(self.wrong(app), [])
 
+    def test_a_new_app_keeps_private_keys_out_of_git(self):
+        app = self.new("quiet", "--web")
+        for path in ("certificates/acme-v02.api.letsencrypt.org/account.pem", "privkey.pem", "deep/down/server.key"):
+            (app / path).parent.mkdir(parents=True, exist_ok=True)
+            (app / path).write_text("a private key")
+        (app / "src/certificates.rt").write_text("// Code may have any name.\n")
+        subprocess.run(["git", "-C", str(app), "add", "--all"], check=True)
+        added = subprocess.run(["git", "-C", str(app), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()
+        self.assertIn("src/certificates.rt", added)
+        self.assertEqual([path for path in added if path.endswith((".pem", ".key"))], [])
+
+    def test_an_agent_finds_the_page_about_going_online(self):
+        for kind in ("--web", "--api"):
+            app = self.new(f"online{kind}", kind)
+            rules = (app / "AGENTS.md").read_text()
+            page = re.search(r"follow `(libs/rattle-framework/docs/\S+\.md)`", rules)[1]
+            self.assertIn("## What can only the owner do?", (app / page).read_text())
+            self.assertIn("docs/deploy.md", (app / "README.md").read_text())
+
     def test_wrong_names_and_folders_are_refused(self):
         app = self.new("names", "--web")
         self.assertIn("planned, and has no code yet", self.tell(app, "add", "email")[1])
