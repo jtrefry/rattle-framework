@@ -1,0 +1,46 @@
+{
+  "ported": {
+    "rattle-framework-tls": ["rustls", "rustls-webpki", "webpki"],
+    "rattle-framework-crypto": [
+      "sha2", "hmac", "pbkdf2", "keccak", "sha3", "hkdf", "aes", "polyval", "ghash", "chacha20", "poly1305", "aes-gcm", "chacha20poly1305",
+      "rsa", "crypto-bigint", "p256", "p384", "k256", "ecdsa", "elliptic-curve", "primeorder", "fiat-crypto", "curve25519-dalek", "x25519-dalek", "ml-kem",
+      "libcrux", "libcrux-ml-kem", "libcrux-sha3", "libcrux-intrinsics", "libcrux-poly1305", "libcrux-chacha20poly1305", "libcrux-aesgcm", "libcrux-ecdh"
+    ]
+  },
+  "answered": {
+    "RUSTSEC-2024-0336": "An endless loop when the connection ends. Ours returns an error as soon as it ends, and tests cut it off at random places.",
+    "RUSTSEC-2024-0399": "A panic in the server. Ours can't panic, because the compiler proves that, and it has no server yet.",
+    "RUSTSEC-2026-0285": "Handshake messages that go on after the keys change. We refuse a change of keys while there is anything left of the old ones, and a test does it.",
+    "RUSTSEC-2026-0346": "Secrets in debug output. No type of ours that holds a secret can be printed.",
+    "RUSTSEC-2026-0347": "We have no Encrypted Client Hello.",
+    "RUSTSEC-2026-0348": "We have no compressed certificates.",
+    "RUSTSEC-2026-0349": "One connection could weaken later ones. Ours remember nothing about each other, and each offers the quantum-safe exchange first.",
+    "RUSTSEC-2023-0052": "Certificates that take very long to check. We stop after 100 signatures or 10,000 steps, and tests go up to both limits.",
+    "RUSTSEC-2023-0053": "The same as RUSTSEC-2023-0052, in rustls-webpki.",
+    "RUSTSEC-2026-0049": "We have no revocation lists.",
+    "RUSTSEC-2026-0098": "Limits for web addresses were ignored. We refuse a certificate if its issuer has a limit for a kind of name that we can't compare.",
+    "RUSTSEC-2026-0099": "Names with a star got past the limits of their issuer. Ours are compared with every limit, and tests have such names.",
+    "RUSTSEC-2026-0104": "We have no revocation lists.",
+    "RUSTSEC-2026-0382": "Authorities whose keys got out were accepted in the middle of a path. We refuse the same keys as webpki, wherever they are in the path.",
+    "RUSTSEC-2021-0100": "A mistake in AVX2 instructions. We have no code for special instructions.",
+    "RUSTSEC-2026-0012": "A mistake in assembly for ARM. We have no assembly.",
+    "RUSTSEC-2019-0029": "The key stream could start again in a very long text. We refuse a text of more than 64 GB.",
+    "RUSTSEC-2023-0096": "A text was decrypted although its tag was wrong. We check the tag first, and decrypt nothing if it is wrong.",
+    "RUSTSEC-2026-0074": "A mistake in how SHAKE gives out its result in parts. Ours is a port of RustCrypto's, and is compared with official values over several blocks.",
+    "RUSTSEC-2026-0207": "The same part of SHAKE as in RUSTSEC-2026-0074.",
+    "RUSTSEC-2026-0208": "A panic in AVX2 code. We have none, and ours can't panic.",
+    "RUSTSEC-2025-0133": "A mistake in code for ARM processors. We have none.",
+    "RUSTSEC-2026-0073": "A panic in Poly1305. Ours can't panic, because the compiler proves that.",
+    "RUSTSEC-2026-0124": "A panic in ChaCha20-Poly1305. Ours can't panic, because the compiler proves that.",
+    "RUSTSEC-2026-0209": "AES-GCM without a limit for the data that stays readable. The limit is 2 million terabytes, which no computer can hold. In TLS it is always 5 bytes.",
+    "RUSTSEC-2026-0210": "Only a new name for a library.",
+    "RUSTSEC-2026-0211": "The time of a comparison could show how much of a tag is right. We compare tags with ct_eq, which always looks at every byte.",
+    "RUSTSEC-2026-0023": "X25519 keys that were not prepared as the standard asks. Ours prepares them itself for every exchange, and the length is part of the type.",
+    "RUSTSEC-2023-0071": "The time of decrypting with a private RSA key could give it away. We only check RSA signatures, and have no private RSA keys.",
+    "GHSA-9c48-w39g-hm26": "A panic with a private RSA key that makes no sense. We have no private RSA keys.",
+    "RUSTSEC-2026-0387": "Numbers whose size could be measured. We did not port crypto-bigint. Our arithmetic for RSA and P-384 only handles public numbers.",
+    "RUSTSEC-2026-0675": "A mistake in signing with P-521. We have no P-521.",
+    "RUSTSEC-2024-0344": "A mistake in signing with Curve25519. We have only the key exchange.",
+    "RUSTSEC-2026-0620": "A mistake in AVX-512 instructions. We have no code for special instructions."
+  }
+}
