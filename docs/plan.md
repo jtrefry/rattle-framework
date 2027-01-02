@@ -27,7 +27,7 @@ We started with the libraries at the bottom and worked up, because each library 
 | 9 | Move [Rattle Trail](https://github.com/jtrefry/rattle-trail) to the new libraries | Done |
 | 10 | Add email and file uploads | Done |
 | 11 | Let apps call `https://` addresses: [step 1 of the plan for TLS](plans/tls.md#step-1-calls-to-other-servers) | Built, experimental |
-| 12 | Let apps serve `https://` without a proxy: [step 2](plans/tls.md#step-2-visitors) | Planned |
+| 12 | Let apps serve `https://` without a proxy: [step 2](plans/tls.md#step-2-visitors) | Built, experimental |
 | 13 | Get and renew certificates automatically: [step 3](plans/tls.md#step-3-certificates) | Planned |
 
 ## What we check

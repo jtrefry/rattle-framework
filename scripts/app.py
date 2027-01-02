@@ -33,6 +33,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 GITHUB = "https://github.com/"
 FRAMEWORK = "rattle-framework"
+# The repos with a second library, in the folder core/.
+CORES = {"rattle-framework-axum": "axum_core", "rattle-framework-tls": "tls_core"}
 SCRIPT = f"python3 libs/{FRAMEWORK}/scripts/app.py"
 COMPILER = "libs/rattle/rattle/build/rattle"
 MARK = f"# Everything below is written by {SCRIPT}. Do not edit it."

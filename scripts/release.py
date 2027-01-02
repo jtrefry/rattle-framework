@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import versions
-from app import GITHUB, label, module_of, repos, with_needs
+from app import CORES, GITHUB, label, module_of, repos, with_needs
 
 HERE = Path(__file__).resolve().parent.parent
 GUIDE = f"{GITHUB}jtrefry/rattle-framework/blob/main/docs"
@@ -106,8 +106,8 @@ def as_json(value):
 
 
 def targets(name):
-    """What a library gives an app. The repo of axum has two libraries."""
-    return [label(name)] + (["@rattle_framework_axum//core:axum_core"] if name == "rattle-framework-axum" else [])
+    """What a library gives an app. Some repos have two libraries."""
+    return [label(name)] + ([f"@{module_of(name)}//core:{CORES[name]}"] if name in CORES else [])
 
 
 def older(found, clones):
