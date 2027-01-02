@@ -53,6 +53,7 @@ These are the short names that [`app.py add`](start.md#add-remove-and-update-lib
 | Live updates, in any of these | Add `websocket` |
 | File uploads, in any of these | Add `upload` |
 | Email, from any of these | Add `email`, and `jobs` to send it in the background |
+| Calls to `https://` addresses, from any of these | Add `tls`. It is experimental |
 
 ## The parts, one at a time
 
@@ -155,6 +156,26 @@ flowchart TB
 
 These two do not need a web server, so you can also use them in other programs, such as a command-line tool.
 
+### Calls to https:// addresses
+
+```mermaid
+flowchart TB
+    tls["tls<br/>encrypted connections"]
+    http["http<br/>messages and connections"]
+    crypto["crypto<br/>keys, ciphers and signatures"]
+    base["base<br/>locks, time, random bytes"]
+
+    tls --> http
+    tls --> crypto
+    tls --> base
+    http --> base
+
+    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
+    class tls,http,crypto,base box
+```
+
+Nothing else depends on `tls`. An app that never calls an `https://` address does not contain it, and [the plan for TLS](plans/tls.md) keeps it that way for apps behind a proxy.
+
 ## The complete list
 
 | Library | What it does | Depends on |
@@ -180,11 +201,12 @@ These two do not need a web server, so you can also use them in other programs, 
 | [rattle-framework-postgres](https://github.com/jtrefry/rattle-framework-postgres) | Runs your own SQL in PostgreSQL | `rattle-framework-crypto`, `rattle-framework-base` |
 | [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey) | Sign-in with a fingerprint, a face scan or a security key | `rattle-framework-json`, `rattle-framework-crypto`, `rattle-framework-base` |
 | [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email) | Sends email through a mail program | `rattle-framework-html`, `rattle-framework-base` |
+| [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls) | Calls `https://` addresses with TLS 1.3. Experimental | `rattle-framework-http`, `rattle-framework-crypto`, `rattle-framework-base` |
 | **Foundation** | | |
 | [rattle-framework-http](https://github.com/jtrefry/rattle-framework-http) | Reads and writes HTTP, and calls other servers | `rattle-framework-base` |
 | [rattle-framework-base](https://github.com/jtrefry/rattle-framework-base) | Locks, threads, clocks, random bytes and base64, in versions that cannot panic | |
 | [rattle-framework-json](https://github.com/jtrefry/rattle-framework-json) | Turns JSON into your types and back | |
-| [rattle-framework-crypto](https://github.com/jtrefry/rattle-framework-crypto) | Hashes, HMAC and signatures | |
+| [rattle-framework-crypto](https://github.com/jtrefry/rattle-framework-crypto) | Hashes, signatures, encryption and key exchanges | |
 | [rattle-framework-gzip](https://github.com/jtrefry/rattle-framework-gzip) | Makes data smaller with gzip | |
 | [rattle-framework-html](https://github.com/jtrefry/rattle-framework-html) | Builds HTML that is always escaped | |
 

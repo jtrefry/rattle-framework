@@ -1,12 +1,12 @@
 # The plan for TLS
 
-TLS is the encryption behind `https://`. This page says how we will add it. **None of it works yet.** Until it does, put a proxy such as Caddy in front of your app to serve `https://`, and keep a PostgreSQL database on the same machine or a private network.
+TLS is the encryption behind `https://`. This page says how we add it. **Step 1 is built, and it is an experiment.** An app can call `https://` addresses with [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls), but no outside expert has reviewed it, so do not rely on it to protect anything. To serve `https://`, put a proxy such as Caddy in front of your app, and keep a PostgreSQL database on the same machine or a private network.
 
 ## The design
 
-We will write our own TLS library, `rattle-framework-tls`. An app that adds it can call `https://` addresses, and can serve `https://` to its visitors without a proxy.
+We write our own TLS library, `rattle-framework-tls`. An app that adds it can call `https://` addresses. Later it can also serve `https://` to its visitors without a proxy.
 
-It will be a port of [rustls](https://github.com/rustls/rustls), the best known TLS library in Rust. We translate the parts that we need to Rattle and keep them in our own repos.
+It is a port of [rustls](https://github.com/rustls/rustls), the best known TLS library in Rust. We translate the parts that we need to Rattle and keep them in our own repos.
 
 ## Why it is built this way
 
@@ -24,7 +24,7 @@ Each step is useful without the next one.
 
 | Step | What your app can do then | Status |
 |---|---|---|
-| 1 | Call `https://` addresses | Planned |
+| 1 | Call `https://` addresses | Built, experimental |
 | 2 | Serve `https://` itself, with a certificate that you have | Planned |
 | 3 | Get a free certificate from Let's Encrypt, and renew it | Planned |
 
@@ -71,7 +71,7 @@ Somebody can record encrypted traffic today, and decrypt it in the future with a
 
 Our client offers it first, and our server chooses it whenever the visitor supports it. For other programs there are X25519 and P-256. An app can also be set to refuse every connection that is not quantum-safe.
 
-**Ordinary tests don't show whether it is right.** In 2026, [wolfSSL compared only a part of each message](https://nvd.nist.gov/vuln/detail/CVE-2026-10097) in its ML-KEM-1024, and an attacker could work out the private key. Everything still seemed to work. So step 1 is not done until each of these has been checked:
+**Ordinary tests don't show whether it is right.** In 2026, [wolfSSL compared only a part of each message](https://nvd.nist.gov/vuln/detail/CVE-2026-10097) in its ML-KEM-1024, and an attacker could work out the private key. Everything still seemed to work. So each of these has to be checked:
 
 | What has to be true | How we check it |
 |---|---|
@@ -133,7 +133,7 @@ Companies pay security firms to review code like this. This is a free, open sour
 
 ## How it fits together
 
-`rattle-framework-http` is ready for step 1. It has a trait named `Transport`, which stands for any kind of connection, and `Client::send_over` already accepts an `https://` address if the connection says that it is secure. The trait is tested with a stand-in, not with real TLS.
+`rattle-framework-http` has a trait named `Transport`, which stands for any kind of connection. `rattle-framework-tls` makes a connection that implements it, and `Client::send_over` accepts an `https://` address only if the connection says that it is secure.
 
 The server is not ready for step 2. It accepts only plain connections today, and WebSockets have to read and write at the same time. We will try that out before we write the server side.
 

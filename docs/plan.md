@@ -26,7 +26,7 @@ We started with the libraries at the bottom and worked up, because each library 
 | 8 | Write the script that creates an app and manages its libraries | Done |
 | 9 | Move [Rattle Trail](https://github.com/jtrefry/rattle-trail) to the new libraries | Done |
 | 10 | Add email and file uploads | Done |
-| 11 | Let apps call `https://` addresses: [step 1 of the plan for TLS](plans/tls.md#step-1-calls-to-other-servers) | Planned |
+| 11 | Let apps call `https://` addresses: [step 1 of the plan for TLS](plans/tls.md#step-1-calls-to-other-servers) | Built, experimental |
 | 12 | Let apps serve `https://` without a proxy: [step 2](plans/tls.md#step-2-visitors) | Planned |
 | 13 | Get and renew certificates automatically: [step 3](plans/tls.md#step-3-certificates) | Planned |
 
@@ -51,4 +51,4 @@ Before we changed the real libraries, we built the whole design once as an exper
 | Do git submodules work for this? | Yes |
 | Do many small libraries slow down the build? | Not much. After a change in one library, it takes about 8 seconds to check that library and 9 more to rebuild the app. The first build takes several minutes |
 
-File uploads and email were not part of the experiment. They were built and tested later. TLS has not been tested.
+File uploads and email were not part of the experiment. They, and TLS, were built and tested later.
