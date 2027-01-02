@@ -125,12 +125,15 @@ def without_a_proxy(kind):
     shell(block("1. Build the program", "sh"))
     service, more = block("3. Make it a service", "ini"), block(title, "ini")
     write(SERVICE, service.replace("[Service]\n", "[Service]\n" + more))
-    message = block(title, "").strip()
-    count = lambda: log().count(message)
+    # The same line, once from the test server and once from the real one.
+    for_tests = block(title, "").strip()
+    real = for_tests.replace("acme-staging-v02", "acme-v02")
+    assert real != for_tests, for_tests
+    count = lambda message: log().count(message)
 
     # First with the test server, whose certificates nobody trusts.
     start()
-    wait_until("there is no certificate for tests", lambda: count() == 1)
+    wait_until("there is no certificate for tests", lambda: count(for_tests) == 1)
     untrusted = subprocess.run(["curl", "-sS", f"https://{NAME}/health"], capture_output=True, text=True)
     assert untrusted.returncode == 60, f"curl trusts the test server: {untrusted}"
 
@@ -138,7 +141,7 @@ def without_a_proxy(kind):
     assert line in more
     write(SERVICE, service.replace("[Service]\n", "[Service]\n" + more.replace(line, "")))
     start()
-    wait_until("there is no certificate", lambda: count() == 2)
+    wait_until("there is no certificate", lambda: count(real) == 1)
     wait_until("the website doesn't answer", lambda: answers(kind))
     assert from_outside(443) and from_outside(80) and not from_outside(8080), "the wrong ports are open"
     assert read("ps", "-o", "user=", "-C", "my-app").split() not in ([], ["root"])
@@ -146,7 +149,7 @@ def without_a_proxy(kind):
     # The app keeps its certificate when a new version comes, and nobody else can read it.
     shell(block("6. Install a new version", "sh"))
     wait_until("the website doesn't answer after an update", lambda: answers(kind))
-    assert count() == 2, f"the app asked for another certificate\n{log()}"
+    assert (count(for_tests), count(real)) == (1, 1), f"the app asked for another certificate\n{log()}"
     others = read("sudo", "find", "-L", "/var/lib/my-app/certificates", "-perm", "/077")
     assert not others, f"others can use these files: {others}"
 
