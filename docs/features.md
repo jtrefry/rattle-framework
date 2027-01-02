@@ -31,7 +31,8 @@ Features marked **Planned** do not exist yet.
 | Paths, queries, forms, cookies | `Path`, `Query`, `Form`, `Cookies` in rattle-framework-axum |
 | Blocking requests from other websites (CSRF protection) | On by default in both frameworks |
 | Running a check before every request | Put it in the list in front of your routes: `routes! { App, [limit] { ... } }` |
-| Calling `https://` addresses, and serving `https://` without a proxy | **Planned.** See [the plan for TLS](plans/tls.md) |
+| Calling `https://` addresses | **Experimental.** `Client` in [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls). No outside expert has reviewed it yet, so do not rely on it to protect anything |
+| Serving `https://` without a proxy | **Planned.** See [the plan for TLS](plans/tls.md) |
 | A limit on how often somebody may call | [rattle-framework-rate-limit](https://github.com/jtrefry/rattle-framework-rate-limit) |
 | Live messages | [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket) |
 | File uploads | `Upload` in [rattle-framework-upload](https://github.com/jtrefry/rattle-framework-upload) |
@@ -45,6 +46,6 @@ Features marked **Planned** do not exist yet.
 | Email, through a mail program such as Postfix | `Mail` and `Message` in [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email). Connecting to an online email service directly is **planned,** and [needs TLS](plans/tls.md) |
 | Files in cloud storage, and payments | **Planned.** [Needs TLS](plans/tls.md) |
 | **Building blocks** | |
-| Hashes, HMAC and signatures | [rattle-framework-crypto](https://github.com/jtrefry/rattle-framework-crypto) |
+| Hashes, signatures, encryption and key exchanges | [rattle-framework-crypto](https://github.com/jtrefry/rattle-framework-crypto) |
 | gzip compression | [rattle-framework-gzip](https://github.com/jtrefry/rattle-framework-gzip) |
 | Locks, threads, clocks and random bytes, in versions that cannot panic | [rattle-framework-base](https://github.com/jtrefry/rattle-framework-base). They are also part of rattle-framework-axum |

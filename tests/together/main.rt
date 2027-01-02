@@ -15,7 +15,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use api::{setting, ApiKey, Config, HasKeys, Keys};
-use axum::http::Response;
+use axum::http::{Limits, Response, StatusCode};
 use axum::{with, Answered, Cookies, HttpError, IntoResponse, Json, Mutex, Path, State, With};
 use email::{Address, Mail, Message, Relay};
 use json::{FromJson, Schema, ToJson};
@@ -24,6 +24,7 @@ use rate_limit::{HasLimiter, Limiter};
 use session::{Accounts, Sessions, SignedIn};
 use store::{Folder, Store};
 use store_postgres::Postgres;
+use tls::{Authorities, Settings};
 use upload::Upload;
 use web::{Assets, Html, Page, Site};
 use websocket::WebSocketUpgrade;
@@ -41,6 +42,10 @@ struct Parts {
     limiter: Limiter,
     mail: Mail<Relay>,
     assets: Assets,
+    /// Calls other services, and only over `https://`.
+    services: tls::Client,
+    /// The address of a weather service.
+    weather: String,
     /// Where uploaded files go.
     files: String,
     /// How many mails the worker has sent.
@@ -95,6 +100,8 @@ web::routes! { App, [rate_limit::limit] {
     POST "/pictures" => picture,
     /// Say how many notes there are, whenever the browser asks
     GET "/live" => live,
+    /// What the weather service says
+    GET "/weather" => weather,
     /// How many notes somebody has, for programs
     GET "/api/count/{id}" => count,
     GET "/health" public => api::health,
@@ -109,6 +116,11 @@ struct Note {
 #[derive(FromJson, ToJson, Schema)]
 struct Count {
     notes: usize,
+}
+
+#[derive(FromJson, ToJson, Schema)]
+struct Weather {
+    sky: String,
 }
 
 #[derive(ToJson, Schema)]
@@ -266,6 +278,22 @@ fn live(
     Ok(Answered)
 }
 
+/// Ask a service that is somewhere else. If it can't prove who it is, it gets no
+/// question, and the browser no answer.
+fn weather(_: SignedIn<Account>, State(app): State<App>) -> Result<Json<Weather>, HttpError> {
+    let app = &app.0;
+    let away = |why: &str| {
+        axum::log(&format!("no weather: {why}"));
+        HttpError::unavailable("The weather service is away.")
+    };
+    let answer = app.services.get(&app.weather).map_err(|error| away(&error.to_string()))?;
+    if answer.status() != StatusCode::OK {
+        return Err(away("another status than 200"));
+    }
+    let weather = json::from_slice(answer.body()).ok().and_then(|value| json::from_value(&value).ok());
+    Ok(Json(weather.ok_or_else(|| away("an answer that is something else"))?))
+}
+
 fn count(ApiKey(who): ApiKey, Path(id): Path<String>, State(app): State<App>) -> Result<Json<Count>, HttpError> {
     axum::log(&format!("{who} asks about a notebook"));
     Ok(Json(Count { notes: notes_of(&app, &id)?.len() }))
@@ -301,6 +329,12 @@ fn start() -> io::Result<()> {
     let origin = format!("http://localhost:{}", config.port);
     let mut assets = Assets::load_dir("/assets", FilePath::new(&setting("ASSETS", "assets")))?;
     assets.add_runtime();
+    // A list of its own is for services inside a company, and for check.mjs.
+    let trusted = match setting("AUTHORITIES", "").as_str() {
+        "" => Authorities::system()?,
+        file => Authorities::from_pem(&std::fs::read_to_string(file)?),
+    };
+    let wait = Duration::from_secs(10);
     let app = App(Arc::new(Parts {
         store: Store::new(Postgres::connect(postgres::Config::from_env()?)?),
         sessions: Sessions::new(key.as_bytes()).map_err(wrong)?,
@@ -308,6 +342,8 @@ fn start() -> io::Result<()> {
         limiter: Limiter::new(setting("PER_MINUTE", "300").parse().unwrap_or(300)),
         mail: Mail::new(Relay::here(setting("MAIL_PORT", "25").parse().unwrap_or(25))),
         assets,
+        services: tls::Client::with_config(Settings::new(trusted), Limits::new(), wait),
+        weather: setting("WEATHER", "https://localhost/"),
         files: setting("FILES", "files"),
         sent: Mutex::new(0),
         config,

@@ -118,7 +118,7 @@ jobs:
         run: |
           python3 scripts/app.py new ../my-app --web --api
           cd ../my-app
-          python3 libs/rattle-framework/scripts/app.py add session passkey typescript websocket rate-limit upload email jobs store-postgres postgres base
+          python3 libs/rattle-framework/scripts/app.py add session passkey typescript websocket rate-limit upload email jobs store-postgres postgres tls base
           cp libs/rattle-framework/tests/together/*.rt src/
 
       - name: Check that every sample in our documentation is in a program
