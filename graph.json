@@ -24,7 +24,8 @@
     "rattle-framework-postgres": ["rattle-framework-crypto", "rattle-framework-base"],
     "rattle-framework-passkey": ["rattle-framework-json", "rattle-framework-crypto", "rattle-framework-base"],
     "rattle-framework-email": ["rattle-framework-html", "rattle-framework-base"],
-    "rattle-framework-tls": ["rattle-framework-http", "rattle-framework-crypto", "rattle-framework-base"]
+    "rattle-framework-tls": ["rattle-framework-http", "rattle-framework-crypto", "rattle-framework-base"],
+    "rattle-framework-certificates": ["rattle-framework-tls", "rattle-framework-http", "rattle-framework-json", "rattle-framework-crypto", "rattle-framework-base"]
   },
   "foundation": {
     "rattle-framework-http": ["rattle-framework-base"],

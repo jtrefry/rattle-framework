@@ -1,6 +1,6 @@
 # The plan for TLS
 
-TLS is the encryption behind `https://`. This page says how we add it. **Steps 1 and 2 are built, and they are an experiment.** An app can call and serve `https://` addresses with [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls), but no outside expert has reviewed it, so do not rely on it to protect anything. Put a proxy such as Caddy in front of any website that matters, and keep a PostgreSQL database on the same machine or a private network.
+TLS is the encryption behind `https://`. This page says how we add it. **All three steps are built, and they are an experiment.** An app can call and serve `https://` addresses with [rattle-framework-tls](https://github.com/jtrefry/rattle-framework-tls), and get its certificates from Let's Encrypt with [rattle-framework-certificates](https://github.com/jtrefry/rattle-framework-certificates). But no outside expert has reviewed them, so do not rely on them to protect anything. Put a proxy such as Caddy in front of any website that matters, and keep a PostgreSQL database on the same machine or a private network.
 
 ## The design
 
@@ -135,7 +135,9 @@ Companies pay security firms to review code like this. This is a free, open sour
 
 `rattle-framework-http` has a trait named `Transport`, which stands for any kind of connection. `rattle-framework-tls` makes a connection that implements it, and `Client::send_over` accepts an `https://` address only if the connection says that it is secure.
 
-The server is not ready for step 2. It accepts only plain connections today, and WebSockets have to read and write at the same time. We will try that out before we write the server side.
+For visitors, `rattle-framework-http` has a trait named `Accept`. `rattle-framework-axum` gives each new connection to it, and gets one back that it can read and write at the same time, which WebSockets need.
+
+`rattle-framework-certificates` proves to Let's Encrypt on port 443 that a name leads to the app ([RFC 8737](https://www.rfc-editor.org/rfc/rfc8737)). The server in `rattle-framework-tls` answers that question before it takes a visitor, so neither the web server nor the app's routes have to know about it.
 
 | New library | Depends on |
 |---|---|

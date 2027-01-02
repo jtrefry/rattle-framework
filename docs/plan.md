@@ -28,7 +28,7 @@ We started with the libraries at the bottom and worked up, because each library 
 | 10 | Add email and file uploads | Done |
 | 11 | Let apps call `https://` addresses: [step 1 of the plan for TLS](plans/tls.md#step-1-calls-to-other-servers) | Built, experimental |
 | 12 | Let apps serve `https://` without a proxy: [step 2](plans/tls.md#step-2-visitors) | Built, experimental |
-| 13 | Get and renew certificates automatically: [step 3](plans/tls.md#step-3-certificates) | Planned |
+| 13 | Get and renew certificates automatically: [step 3](plans/tls.md#step-3-certificates) | Built, experimental |
 
 ## What we check
 

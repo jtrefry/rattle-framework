@@ -33,5 +33,5 @@ Each framework has its own rules:
 
 ## Optional
 
-- [The plan for TLS](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plans/tls.md): an app can call and serve `https://` addresses with rattle-framework-tls, which is experimental and not reviewed by an outside expert. Use a proxy for any website that matters.
+- [The plan for TLS](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/plans/tls.md): an app can call and serve `https://` addresses with rattle-framework-tls, and get its certificates from Let's Encrypt with rattle-framework-certificates. Both are experimental and not reviewed by an outside expert. Use a proxy for any website that matters.
 - [Rattle Trail](https://github.com/jtrefry/rattle-trail): a multiplayer game built with both frameworks

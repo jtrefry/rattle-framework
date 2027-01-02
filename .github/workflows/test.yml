@@ -118,7 +118,7 @@ jobs:
         run: |
           python3 scripts/app.py new ../my-app --web --api
           cd ../my-app
-          python3 libs/rattle-framework/scripts/app.py add session passkey typescript websocket rate-limit upload email jobs store-postgres postgres tls base
+          python3 libs/rattle-framework/scripts/app.py add session passkey typescript websocket rate-limit upload email jobs store-postgres postgres tls certificates base
           cp libs/rattle-framework/tests/together/*.rt src/
 
       - name: Check that every sample in our documentation is in a program
@@ -157,3 +157,21 @@ jobs:
           cd ../my-app
           PGDATABASE=tiny psql -c "create database together_https"
           node libs/rattle-framework/tests/together/check.mjs bazel-bin/my_app --https
+
+      # And once more with a certificate that the app gets itself.
+      - name: Use the app in Chrome, with a certificate from an authority
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: tiny
+          PGPASSWORD: tiny
+          PGDATABASE: together_pebble
+          PEBBLE_SHA256: 7e33cf3e426b67e9e647c44e8cc91683caa8ab331f7a99e5e27fcee291c4c7e2
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/pebble.tar.gz" https://github.com/letsencrypt/pebble/releases/download/v2.10.3/pebble-linux-amd64.tar.gz
+          echo "${PEBBLE_SHA256}  $RUNNER_TEMP/pebble.tar.gz" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/pebble.tar.gz" -C "$RUNNER_TEMP"
+          install -m 755 "$RUNNER_TEMP/pebble-linux-amd64/linux/amd64/pebble" "$HOME/bin/pebble"
+          echo "127.0.0.1 website.test" | sudo tee -a /etc/hosts
+          cd ../my-app
+          PGDATABASE=tiny psql -c "create database together_pebble"
+          node libs/rattle-framework/tests/together/check.mjs bazel-bin/my_app --pebble "$HOME/bin/pebble"

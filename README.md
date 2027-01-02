@@ -108,7 +108,7 @@ Each library does one job, so your app includes only what it uses. For example, 
 4. **Everything a typical app needs,** from sign-in to background jobs.
 5. **Built for AI agents, and easy for people to read.**
 6. **Easy to test, and proven never to panic.**
-7. **An app can use `https://` by itself.** Calling other servers and serving visitors both work as an experiment. Getting a certificate automatically is [planned](docs/plans/tls.md).
+7. **An app can use `https://` by itself.** Calling other servers, serving visitors, and getting certificates from Let's Encrypt all work as an experiment. [The plan](docs/plans/tls.md) says what comes next.
 
 [The goals](docs/goals.md) explain each one. [The design](docs/design.md) explains the main decisions and the reasons for them, and [the plan](docs/plan.md) records the work that is done.
 
