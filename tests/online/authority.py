@@ -36,6 +36,8 @@ OURS, THEIRS = "10.77.0.1", "10.77.0.2"
 # Their names, and the port of the Pebble behind each.
 PLACES = {"acme-v02.api.letsencrypt.org": 14000, "acme-staging-v02.api.letsencrypt.org": 14001}
 MARK = "# pretend-lets-encrypt"
+# Caddy asks this one if Let's Encrypt refuses. A test never should.
+NOBODY = ["acme.zerossl.com", "api.zerossl.com"]
 TRUSTED = Path("/usr/local/share/ca-certificates")
 
 
@@ -74,6 +76,7 @@ def up(pebble, names):
     with open("/etc/hosts", "a") as hosts:
         hosts.writelines(f"{OURS} {name} {MARK}\n" for name in names)
         hosts.writelines(f"{THEIRS} {name} {MARK}\n" for name in PLACES)
+        hosts.writelines(f"0.0.0.0 {name} {MARK}\n" for name in NOBODY)
     with open(HERE / "log", "w") as log:
         command = ["ip", "netns", "exec", SPACE, sys.executable, __file__, "serve", shutil.which(pebble) or pebble]
         server = subprocess.Popen(command, stdout=log, stderr=log, start_new_session=True)

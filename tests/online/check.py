@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: MIT
 """Puts an app online, by doing what docs/deploy.md says.
 
-    python3 libs/rattle-framework/tests/online/check.py KIND PEBBLE
+    python3 libs/rattle-framework/tests/online/check.py KIND PEBBLE CADDY
 
-KIND is `web`, `api` or `both`, and PEBBLE is the program that authority.py needs. Run
-this in the folder of an app that is called my-app and that nobody has changed, on a
-computer that is only for tests: it installs the app and Caddy as services.
+KIND is `web`, `api` or `both`, PEBBLE is the program that authority.py needs, and
+CADDY is the Debian package of the Caddy project. Run this in the folder of an app
+that is called my-app and that nobody has changed, on a computer that is only for
+tests: it installs the app and Caddy as services.
 
 The commands, the service and the settings come from the page itself. So if the page is
 wrong, this fails. The name of the website is the only thing that is replaced.
@@ -98,7 +99,7 @@ def from_outside(port):
     return subprocess.run(["sudo", "ip", "netns", "exec", "authority", sys.executable, "-c", probe], capture_output=True).returncode == 0
 
 
-def with_a_proxy(kind):
+def with_a_proxy(kind, caddy):
     shell(block("1. Build the program", "sh"))
     shell(block("2. Write down the secrets", "sh"))
     if kind != "web":
@@ -107,7 +108,7 @@ def with_a_proxy(kind):
     write(SERVICE, block("3. Make it a service", "ini"))
     start()
     wait_until("the app doesn't listen", lambda: "listening on http://127.0.0.1:8080" in log())
-    shell("sudo apt-get install -y -qq caddy > /dev/null")
+    shell(f"sudo dpkg --install {caddy} > /dev/null")
     write("/etc/caddy/Caddyfile", block("A proxy encrypts the connections", ""))
     shell(block("A proxy encrypts the connections", "sh"))
     wait_until("the website doesn't answer", lambda: answers(kind))
@@ -150,12 +151,12 @@ def without_a_proxy(kind):
     assert not others, f"others can use these files: {others}"
 
 
-def main(kind, pebble):
+def main(kind, pebble, caddy):
     assert Path.cwd().name == "my-app" and (HERE / f"{kind}.rt").is_file(), __doc__
     authority = ["sudo", sys.executable, str(HERE / "authority.py")]
     subprocess.run([*authority, "up", pebble, NAME], check=True)
     try:
-        with_a_proxy(kind)
+        with_a_proxy(kind, caddy)
         print("\nIt works with a proxy.\n", flush=True)
         without_a_proxy(kind)
         print("\nIt works without a proxy.", flush=True)
@@ -164,6 +165,6 @@ def main(kind, pebble):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
     main(*sys.argv[1:])

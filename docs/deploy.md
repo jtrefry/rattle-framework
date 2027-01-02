@@ -121,7 +121,7 @@ Do one of these two. If the app has sign-in with passkeys, also give `Passkeys::
 
 ### A proxy encrypts the connections
 
-[Install Caddy](https://caddyserver.com/docs/install), and save this as `/etc/caddy/Caddyfile`:
+[Install Caddy](https://caddyserver.com/docs/install) from the packages of the Caddy project, as that page shows. Ubuntu 24.04 has a package of its own, but that one is from 2022. Then save this as `/etc/caddy/Caddyfile`:
 
 ```
 example.com {

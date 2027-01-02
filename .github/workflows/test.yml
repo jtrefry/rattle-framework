@@ -110,7 +110,13 @@ jobs:
 
       # With a proxy and without one, as a service, with the commands of that page.
       - name: Put the app online, exactly as docs/deploy.md says
-        run: cd ../my-app && python3 libs/rattle-framework/tests/online/check.py ${{ matrix.online }} "$HOME/bin/pebble"
+        env:
+          CADDY_SHA256: bbea4aeaadc86b233c168cc33bad9daa1cbce756dc08949b783b45398f8e65cb
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/caddy.deb" https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.deb
+          echo "${CADDY_SHA256}  $RUNNER_TEMP/caddy.deb" | sha256sum -c
+          cd ../my-app
+          python3 libs/rattle-framework/tests/online/check.py ${{ matrix.online }} "$HOME/bin/pebble" "$RUNNER_TEMP/caddy.deb"
 
   # One app with every library: their own tests with the versions that an app
   # gets, and then the app itself, which a person would use in a browser.
